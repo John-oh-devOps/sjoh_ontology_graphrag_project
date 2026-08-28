@@ -1,0 +1,394 @@
+= seconds (00..59) |
+
+<!-- image -->
+
+## Note
+
+Innova Flex users should refer to the Innova User Manual for more information.
+
+## cpldupdate - Tool for Programming On-Board CPLDs on NVIDIA Devices
+
+cpldupdate tool allows the user to program on-board CPLDs on supporting NVIDIA products. The on-board CPLDs, as well as the core engine for programing them, are provided by Lattice Semiconductors.
+
+cpldupdate accepts VME les as input and programs the appropriate CPLD on the device. The CPLD ID is embedded in the VME le. The user need not be aware of the board composition.
+
+A VME le is the data le for use with the ispVM Embedded programming software. The le is essentially a binary version of an SVF le. SVF commands and data are stored in a binary format (with optional compression) for ecient storage and processing by embedded microprocessors. The ispVM Embedded software, provided as source code in C, interprets the VME data to manipulate the JTAG signals of connected target devices.
+
+cpldupdate tool was provided by Lattice Semiconductors and was modied to t NVIDIA needs.
+
+For NVIDIA Quantum and Spectrum-2 switches, the CPLD update can be performed via GPIO instead using the rmware interface. By default, cpldupdate will use GPIO for Quantum and Spectrum-2 switches (if "--dev" option is specied), However, the user
+
+```
+can use the "--fw" option to run cpldupdate via the rmware. Alternatively, the user can dismiss the "--dev" ag and use the "--gpio" .
+```
+
+For NVIDIA Spectrum-1 switches ( SN2201) , the CPLD update must be performed via GPIO. The user must use the "--uncustomized" option in addition to the "--gpio" option in this case.
+
+## Tool Requirements
+
+- CPLD bearing board
+
+## cpldupdate Synopsis
+
+```
+# cpldupdate [option] vme_file [vme_file]
+```
+
+## where:
+
+| --dev <device>         | <device> (e.g. lid-N, /dev/mst/mt4115_pciconf0).                                                 |
+|------------------------|--------------------------------------------------------------------------------------------------|
+| --gpio                 | Update CPLD using GPIO.                                                                          |
+| --fw                   | Update CPLD using FW.                                                                            |
+| --idcode <num_of_bits> | Run IDCODE command and exits.                                                                    |
+| --print-progress       | Print progress indication.                                                                       |
+| --uncustomized         | Update CPLD via GPIO on NVIDIA Spectrum-1 ( SN2201) switches.                                    |
+| --cpld_chain           | Provides an option to select which chain to burn, possible chains are CPLD, FPGA and full chain. |
+
+## Burn Example
+
+```
+# cpldupdate --dev /dev/mst/mt52000_pciconf0
+```
+
+```
+./cpld000039_v0100.vme Lattice Semiconductor Corp. ispVME(tm) V12. 2 Copyright 1998 -2012 .
+```
+
+```
+Customized for Mellanox products. Processing virtual machine file (./cpld000039_v0100.vme)...... +=======+ | PASS! | +=======+
+```
+
+## mstcongestion - Tool for Setting Congestion Mode and Action
+
+mstcongestion is a tool used to congure device's behavior in case of excessive ingress trac where the ingress trac is higher than the PCIe capability. The excessive trac can either be dropped (drop action) or marked as CE (Congestion Encountered) in the IP header.
+
+The tool can work in either aggressive mode where trac is dropped/marked in an aggressive way, or in dynamic mode where the drop/mark in more relaxed.
+
+- Note
+
+mstcongestion is not supported in ESXi 7.0.
+
+- Note
+
+mstcongestion is supported on ConnectX-4 Lx onwards Multi-Host devices only.
+
+## Tool Requirements
+
+- Firmware version ConnectX-4 Lx: 14.23.1020 or later
+
+## mstcongestion Synopsis
+
+# mstcongestion [option] [-d|--device &lt;PCI DEVICE&gt;] [--mode &lt;MODE&gt;] [--action &lt;ACTION&gt;] [-q|--query] [-h|--help] [-v|--version]
+
+## where:
+
+| -d&#124;--device <PCI DEVICE>   | NVIDIA PCI device address                                                                                                                     |
+|---------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| --mode <MODE>                   | Set Mode, options are: [aggressive &#124; dynamic]                                                                                            |
+| --action <ACTION>               | Set Action, options are: [disabled &#124; drop &#124; mark] Note: The 'mark' option is available only if the driver supports such capability. |
+| -q&#124;--query                 | Query congestion                                                                                                                              |
+| -h&#124;--help                  | Show help message and exit                                                                                                                    |
+| -v&#124;--version               | Show version and exit                                                                                                                         |
+
+## mlxprivhost - NIC Conguration by the Host Restriction Tool (Zero Trust Mode)
+
+mlxprivhost enables the user to restrict the hosts from managing the device in case the BlueField DPU is in a Zero Trust environment, and the host cannot be considered 'trusted'.
+
+<!-- image -->
+
+<!-- image -->
+
+- Note
+
+mlxprivhost is supported in Linux only.
+
+- Note
+
+<!-- image -->
+
+mlxprivhost is not supported in ESXi 7.0.
+
+## Note
+
+This utility is supported in BlueField devices only.
+
+## mlxprivhost Synopsis
+
+mlxprivhost [OPTIONS] &lt;command&gt; [parameters…]
+
+- Restrict conguration takes eect immediately, but disabling/enabling RShim requires power cycle
+- A zero-trust (restricted) host will not be able to perform operations that can compromise the DPU, such as:
+- Port ownership - the host cannot assign itself as port owner
+- Hardware counters - the host does not have access to hardware counters
+- Tracer functionality is blocked
+- RShim interface is blocked
+- FW ash is restricted
+- For Multi-host systems, the tool is compatible with rmware versions starting from xx.31.10xx and later
+
+## where:
+
+| -h, --help    | Shows this help message and exit        |
+|---------------|-----------------------------------------|
+| -v, --version | Shows program's version number and exit |
+
+| -d <dev>, -- device <dev>   | Device to work with.                                                                                                                |
+|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
+| -- disable_rshim            | When TRUE, the host does not have an RSHIM function to access the embedded CPU registers (power cycle is required to apply changes) |
+| -- disable_trace r          | When TRUE, the host will not be allowed to own the Tracer (requires FW reset to be applied)                                         |
+| -- disable_coun ter_rd      | When TRUE, the host will not be allowed to read Physical port counters (requires FW reset to be applied)                            |
+| -- disable_port_ owner      | When TRUE, the host will not be allowed to be Port Owner (requires FW reset to be applied)                                          |
+| r,restrict                  | Set all external hosts as zero-trust (restricted) except of the one that called the command                                         |
+| p,privilege                 | Set all external hosts privileged except the one that called the command                                                            |
+| q,query                     | From external HOST: query the status of the host From Embedded ARM CPU: query the status of all external hosts.                     |
+| -f, --full                  | Run with query command for high verbosity level - valid from embedded ARM CPU only.                                                 |
+
+## Example of mlxprivhost:
+
+- Enabling Zero-Trust host (Full Host Restriction - Embedded ARM CPU Only):
+
+```
+mlxprivhost -d /dev/mst/mt41682_pciconf0 r --disable_rshim --
+```
+
+disable\_tracer --disable\_counter\_rd --disable\_port\_owner
+
+- Disabling Zero-Trust host restriction (Embedded ARM CPU Only):
+- Query the status of the host\hosts (the full ag valid for embedded ARM CPU Only):
+
+```
+mlxprivhost -d /dev/mst/mt41682_pciconf0 p
+```
+
+```
+mlxprivhost -d /dev/mst/mt41682_pciconf0 q --full Host configurations -------------------host index : 0 1 2 3 level : PRIVILEGED PRIVILEGED PRIVILEGED PRIVILEGED Port functions status: -----------------------disable_rshim : FALSE FALSE FALSE FALSE disable_tracer : FALSE FALSE FALSE FALSE disable_port_owner : FALSE FALSE FALSE FALSE disable_counter_rd : FALSE FALSE FALSE FALSE
+```
+
+## mlxtokengenerator - Token Creation Tool
+
+The mlxtokengenerator tool allows the user to create Token XML les automatically. The Token XML le will be lled with all the required data. The generated Token XML le is ready to be used for sign and installation commands.
+
+## mlxtokengenerator Synopsis
+
+```
+# mlxtokengenerator [Options] <commands>
+```
+
+where:
+
+| -d&#124;--dev <device>                             | Performs operation for a specied mst device   |
+|----------------------------------------------------|-----------------------------------------------|
+| -t&#124;--device_type <Switch/HCA/LinkX >          | Mst device type                               |
+| -k&#124;--token_type <CS/DBG/CRCS/CR DT/RMCS/RMDT> | Token type                                    |
+| -o&#124;--output_le <Path>                         | Path to output Token XML le                   |
+| -f&#124;--debug_fw <Path>                          | Path to debug fw le                           |
+| -v&#124;--version                                  | Displays version info                         |
+| -h&#124;--help                                     | Displays help message                         |
+| -p&#124;--tokens_dir <Path>                        | Path to a directory of tokens for aggregation |
+
+Examples:
+
+To create a CS token:
+
+# mlxtokengenerator -d /dev/mst/mt4123\_pciconf0 -k CS -t HCA -o /tmp/cs\_token.xml generate\_token
+
+To create a DBG token:
+
+# mlxtokengenerator -d /dev/mst/mt4123\_pciconf0 -k DBG -t HCA -f /tmp/dbg\_fw.bin -o /tmp/dbg\_token.xml generate\_token
+
+## mlxdpa - DPA Applications Sign Tool
+
+The mlxdpa tool allows the user to sign DPA applications, which are given to the tool as part of a Host ELF le. In addition, mlxdpa allows the user to add or remove certicates from the DPA device. This is done by creating certicate containers and signing them.
+
+The tool generates the signatures using a provided private key PEM le.
+
+## Tool Requirements:
+
+- Supported operating systems: Linux
+- Supported platforms: x86-64, arm64
+
+## mlxdpa Synopsis
+
+# mlxdpa --host\_elf &lt;ELF file&gt; --cert\_chain &lt;certificate chain&gt; --private\_key &lt;key .pem file&gt; --output\_file &lt;output file path&gt; sign\_dpa\_apps
+
+## Where:
+
+| -e&#124;--host_elf              | Path to the Host ELF le containing DPA applications      |
+|---------------------------------|----------------------------------------------------------|
+| -c&#124;--cert_chain            | Path to a certicate chain le to embed in the crypto data |
+| -p&#124;--private_key           | Path to a private key PEM le for signature generation    |
+| -o&#124;--output_le             | Path to output signed Host ELF                           |
+| -h&#124;--help                  | Show help message                                        |
+| -v&#124;--version               | Show tool version                                        |
+| --cert_chain_count <Hex number> | Number of certicates in the provided certicate chain     |
+
+## Creating a Certicate Container
+
+Container for adding a certicate:
+
+mlxdpa --cert\_container\_type add -c &lt;.DER formatted certificate&gt; -o &lt;output path&gt; --life\_cycle\_priority &lt;Nvidia,OEM,User&gt;
+
+## create\_cert\_container
+
+Container for removing a certicate:
+
+```
+mlxdpa --cert_container_type remove [--cert_uuid <uuid of the certificate for removal>] [--remove_all_certs] -o <output path> --life_cycle_priority <Nvidia,OEM,User> create_cert_container
+```
+
+## Signing a Certicate Container
+
+Container for adding a certicate:
+
+```
+mlxdpa --cert_container <container> -p < private key pem file> --keypair_uuid <uuid> --cert_uuid <uuid> --life_cycle_priority <Nvidia,OEM,User> -o <output path> sign_cert_container
+```
+
+Container for removing a certicate:
+
+```
+mlxdpa --cert_container <container> -p < private key pem file> --keypair_uuid <uuid> --life_cycle_priority <Nvidia,OEM,User> -o <output path> sign_cert_container
+```
+
+## Where:
+
+| --cert_container                   | Path to a certicate container to sign             |
+|------------------------------------|---------------------------------------------------|
+| --cert_container_type <Add/Remove> | Type of a certicate container to create           |
+| -c&#124;--certicate                | Path to a .DER formatted certicate                |
+| --keypair_uuid                     | Key-pair UUID of the private key used for signing |
+| --cert_uuid                        | Time base UUID generated right before signing     |
+
+| --remove_all_certs                        | Remove all CA Certicates, provide with the sign_cert_remove command   |
+|-------------------------------------------|-----------------------------------------------------------------------|
+| --life_cycle_priority <Nvidia, OEM, User> | Life-cycle priority of a requested certicate container                |
+| -o&#124;--output_le                       | Path to an output le                                                  |
+| -p&#124;--private_key                     | Path to a private key PEM le for signature generation                 |
+
+## mlxcableimgen - Cable Firmware Image Wrapper Generation Tool
+
+The specications of a compatible cable hardware must be passed to the tool to create the image wrapper.
+
+## mlxcableimgen Synopsis
+
+mlxcableimgen -d &lt;OUI&gt; -p &lt;vendor pn&gt; -r &lt;vendor rev&gt; -w &lt;vendor hw major&gt; -m &lt;vendor fw major&gt; -n &lt;vendor fw minor&gt; -b &lt;vendor fw build&gt; -i &lt;fw image&gt; [-j &lt;vendor data&gt;] -o &lt;output path&gt; generate\_image
+
+## Where:
+
+| -d&#124;--vendor_ieee_id   | Vendor IEEE ID in Hex (6 characters)                                      |
+|----------------------------|---------------------------------------------------------------------------|
+| -p&#124;--vendor_pn        | Part number provided by vendor in ASCII (16 characters)                   |
+| -r&#124;--vendor_rev       | Revision level for part number provided by vendor in ASCII (2 characters) |
+| -w&#124;-- vendor_hw_major | Module hardware major revision in Hex (2 characters)                      |
+| -m&#124;-- vendor_fw_major | Module rmware major revision in Hex (2 characters)                        |
+| -n&#124;-- vendor_fw_minor | Module rmware minor revision in Hex (2 characters)                        |
+
+| -b&#124;-- vendor_fw_build   | Module rmware build revision in Hex (4 characters)   |
+|------------------------------|------------------------------------------------------|
+| -i&#124;--image_path         | Path to FW image le                                  |
+| -j&#124;-- vendor_data_path  | Path to vendor data le (optional)                    |
+| -o&#124;--output_path        | Path to output image le                              |
+
+## Debug Utilities
+
+This section contains:
+
+- fwtrace Utility
+- mlxtrace Utility
+- mlxptrace Utility
+- mstdump Utility
+- mlxi2c Utility
+- i2c Utility
+- mget\_temp Utility
+- mlxdump Utility
+- mlxmcg Utility
+- pckt\_drop Utility
+- mlxuptime Utility
+- wqdump Utility
+- mlxmdio Utility
+- mlxreg Utility
+- mlxlink Utility
+
+- mlxfwstress Utility
+- resourcedump Utility
+- resourceparse Utility
+- stedump Utility
+
+## fwtrace Utility
+
+The fwtrace utility extracts and prints trace messages generated by the rmware running on 5th generation (Group II) devices iRISCs.
+
+These trace messages inform developers of software drivers about internal status, events, critical errors, etc. Trace messages generated by iRISCs are stored in the trace buer. The trace buer is located in host memory. The tool also supports mem free mode where it uses a device internal small buer.
+
+By default, the rmware does not print trace messages. Please contact your FAE for more details on how to enable rmware tracing.
+
+<!-- image -->
+
+<!-- image -->
+
+## Note
+
+When using secure rmware, the user needs to validate that the value "1" is set to /sys/kernel/debug/tracing/events/mlx5/fw\_tracer/enable.
+
+As of MFT v4.30.0, fwtrace can extract events from secure devices (for supported Firmware versions) using mlxptrace utility and without the need of mlx5 driver. fwtrace will automatically use the new capabilities if the device supports it.
+
+## Note
+
+Memory mode on 5th generation (Group II) devices is supported only by PCI mst devices.
+
+<!-- image -->
+
+## Note
+
+For the tool to properly work with Inband devices, both the MFT and the Firmware must be updated to the latest (MFT version 4.18.0 and above, and Firmware version XX.32.1xxx and above).
+
+## fwtrace Usage
+
+1. Start the mst driver (mst start or mst restart)
+2. Enter the following command:
+
+```
+# fwtrace [options...]
+```
+
+## where
+
+| -h&#124;--help        | Print this help message and exit                                                                                                                                                                                                                      |
+|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -d&#124;--device      | mst device name                                                                                                                                                                                                                                       |
+| -f&#124;-- fw_strings | Fw strings db le containing the FW strings                                                                                                                                                                                                            |
+| -- tracer_mode        | Tracer mode [FIFO &#124; MEM]                                                                                                                                                                                                                         |
+| --real_ts             | Print real timestamps in [hh:mm:ss:nsec] format                                                                                                                                                                                                       |
+| -i&#124;--irisc       | iRISC name (See below for full list of irisc names)                                                                                                                                                                                                   |
+| -t&#124;--tile        | Allow the user to specify which tile events he would like to see. # "1.all" will enable risc1 in all tiles. # "1" will be treated like "1.all" # "all" will be treated like all.all # "all.1" will enable all iriscs in tile 1 # .1 is invalid input. |
+| -a&#124;--apu         | If enabled, tool will show APU events.                                                                                                                                                                                                                |
+
+| -- include_phy_ uc    | If enabled, tool will also show phy_uc events related to the enabled riscs (main / tiles)                      |
+|-----------------------|----------------------------------------------------------------------------------------------------------------|
+| --keep_cfg            | If enabled, the FWtrace will not delete the temporary cfg le (if one was created during the current run)       |
+| -s&#124;--stream      | Run in streaming mode                                                                                          |
+| -c&#124;--cfg         | Hardware tracer events cfg le                                                                                  |
+| -n&#124;--snapshot    | Take events snapshot - this assumes previous FW congurations                                                   |
+| -S&#124;--buf_size    | Hardware tracer MEMbuersize in [MB]                                                                            |
+| --dump                | Dump le name                                                                                                   |
+| -m&#124;--mask        | Trace class mask, use "+" to enable multiple classes or use integer format, e.g: -m class1+class2+... or0x0000 |
+| -l&#124;--level       | Trace level                                                                                                    |
+| --log_delay           | Firmware tracer log delay in uSec                                                                              |
+| v&#124;--version      | Print tool's version and exit                                                                                  |
+| --gvmi                | Global virtual machine interface                                                                               |
+| -- ignore_old_e vents | Ignore collecting old events                                                                                   |
+| -- mem_access         | Memory access method: OB_GW, VMEM, UDRIVER                                                                     |
+| -- keep_runnin g      | Keep the hardware tracer unit running after exit                                                               |
+| --cong_only           | Congure tracer and exit                                                                                        |
+| -- fw_cfg_only        | Skip HWcongand only congure FW events (default=o)                                                              |
+
+Device Specic Info:
+
+To view device specic information, run
+
+Example:
+
+"fwtrace -d &lt;mst\_dev&gt; -h".
+
+```
+fwtrace -d /dev/mst/mt4123_pciconf0 -i all -s -l 0 -m 0xFFFFFFFF -I- Found FW string db cache file, going to use it Got ownership successfully! mlxtrace -d /dev/mst/mt4123_pciconf0 -m MEM --skip_ownership -c /tmp/itrace_2946580.cfg -S -I-     Tracer Configuration: -I-     ====================

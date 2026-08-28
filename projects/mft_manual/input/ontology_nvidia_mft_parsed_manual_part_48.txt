@@ -1,0 +1,458 @@
+= 1.                                                                              | Packet s   | NA   | Poisoned TLP Received          |
+|------|---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|------|--------------------------------|
+| 7    | UNEXPECTED_ CPL     | Sends ' error_duration ' completions to the destination BDF - ' dbdf ' with 0xtag.                                                                                     | Packet s   | NA   | Unexpect ed Completio n Status |
+| 8    | ACS_VIOLATIO N      | Sends ' error_duration ' VDMs to the destination BDF - ' dbdf ' with source_bdf=0.                                                                                     | Packet s   | NA   | ACS Violation Status           |
+| 10 0 | SURPRISE_LIN K_DOWN | Sets a port state to DETECT.                                                                                                                                           | NA         | NA   | Surprise Down Error Status     |
+| 10 1 | RECEIVER_ERR OR     | Sends a clock instead of data for ' error_duration ' usecs. A value of 0 in ' error_duration' means that this error must be toggled by the rmware as fast as possible. | uSec       | NA   | Receiver Error Status          |
+
+## PCIe Error Injection Inputs
+
+The following values should be provided in the error injection command line. Some values may be optional according to the error type.
+
+| Input          | Comman d Line Flag   | Description                                                                                                                            | Obli gato ry   | Def ault   |
+|----------------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------|----------------|------------|
+| Error Type     | -- error_ type       | Error type according to the table above.                                                                                               | Yes            | -          |
+| Error Duration | -- durati on         | The minimal number of packets with this error that will be sent, or the minimal amount of time that this error state would be applied. | No             | 1          |
+
+| Injection Delay         | -- inject ion_de lay   | Delay in microseconds before the error is applied. This allows time for the completion to return to the tool caller correctly. A higher value can be used to allow the system to get to a lower power state.   | No   | 0       |
+|-------------------------|------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------|---------|
+| Destinati on BDF        | --dbdf                 | Destination BDF. Relevant for some of the errors that require packet generation. See error table above.                                                                                                        | No   | 0:0 0.0 |
+| Addition al Paramet ers | -- errors _param eters | Additional parameters according to the error type. See error table above.                                                                                                                                      | No   | 0       |
+
+Mlxlink will trigger the rmware to start the error injection process by providing the --pcie\_error\_injection ag with the requested conguration parameters.
+
+Note that the command returns immediately, but the error injection can take longer to complete (according to the error duration and injection delay inputs).
+
+When the tool is run without the parameters above, it will query the error injection state Whether it is ready to start a new error injection, or it is in the middle of the previous injection.
+
+## Usage Example
+
+Start the process by performing error injection with error type UNEXPECTED\_CPL.
+
+This example shows how to start the error injection by sending 5 unexpected completion packets. The packets (of error type UNEXPECTED\_CPL (id 7)) are directed from BDF 05:00.0 to BDF 06:0.0 after 500 µ s of sending the command in the following environment:
+
+| PCIe Component                          | BDF     |
+|-----------------------------------------|---------|
+| Root port                               | 00:01.0 |
+| (exerciser) PCIe Switch Upstream port   | 01:00.0 |
+| (exerciser) PCIe Switch Downstream port | 05:00.0 |
+| Endpoint                                | 06:00.0 |
+
+To get the related depth, pcie\_index and node for the specic BDF 05:00.0, the show\_links command should be executed as follows:
+
+```
+mlxlink -d /dev/mst/mt4129_pciconf0 --port_type PCIE --show_links Valid PCIe Links ----------------Legend                          : depth ,pcie_index ,node ,port ,bdf Link 1                          : 0     ,0          ,0    ,0 ,01:00.0 Link 2                          : 3     ,0          ,0    ,60 ,05:00.0
+```
+
+In this case, the depth, pcie\_index, and node ags for the downstream port should be 3, 0, and 0, respectively.
+
+Then, the following command can be executed to start the process:
+
+```
+mlxlink -d /dev/mst/mt4129_pciconf0 --port_type PCIE --depth 3 --pcie_index 0 --node 0 --pcie_error_injection --error_type UNEXPECTED_CPL --error_duration 5 --dbdf 06:00.0 --injection_delay 500 PCIe Operational (Enabled) Info -------------------------------Depth, pcie index, node         : 3, 0, 0 Link Speed Active (Enabled)     : 16G-Gen 4 (16G-Gen 4) Link Width Active (Enabled)     : 16X (16X) PCIe error injection might cause a PCIe bus failures or a system hang Do you want to continue ? yes Starting PCIe Error Injection...
+```
+
+## Query Error Injection Status
+
+After sending the conguration command, the progress of the process can be checked by executing the tool with the pcie\_error\_injection ag only:
+
+```
+mlxlink -d /dev/mst/mt4129_pciconf0 --port_type PCIE --depth 3 --pcie_index 0 --node 0 --pcie_error_injection PCIe Operational (Enabled) Info -------------------------------Depth, pcie index, node         : 3, 0, 0 Link Speed Active (Enabled)     : 16G-Gen 4 (16G-Gen 4) Link Width Active (Enabled)     : 16X (16X) PCIe Error Injection Info -------------------------Error Injection Status : In progress Error Injection Type : UNEXPECTED_CPL Error Injection Duration : 5 Packets
+```
+
+Once the process is complete, the output will be changed to "ready". This means that another error injection request can be submitted:
+
+```
+mlxlink -d /dev/mst/mt4129_pciconf0 --port_type PCIE --depth 3 --pcie_index 0 --node 0 --pcie_error_injection PCIe Operational (Enabled) Info -------------------------------Depth, pcie index, node         : 3, 0, 0 Link Speed Active (Enabled)     : 16G-Gen 4 (16G-Gen 4) Link Width Active (Enabled)     : 16X (16X) PCIe Error Injection Info -------------------------
+```
+
+Error Injection Status Error Injection Type
+
+: Ready
+
+: N/A
+
+Error Injection Duration
+
+: N/A
+
+## mlxfwstress Utility
+
+<!-- image -->
+
+## Note
+
+The tool can support new devices only once the tool is upgraded to its latest version.
+
+mlxfwstress enables/disables various rmware stress ows. It can work in multiple modes:
+
+- Enable/disable a specic set of stress types
+- Clear all stress types
+- Random mode:
+- Single mode - choose one stress type in each iteration and enable/disable it
+- Wild-mode- choose multiple stress types in each iteration and enable/disable them
+
+Each time a stress type is chosen in a random iteration, the opposite operation is done on it (e.g., if a stress type is turned on, in the next iteration it will be turned o and vice versa).
+
+- Toggle mode:
+- Turns on and o the list of stress types alternating. Can be used with iterations.
+
+## Note
+
+To disable a stressor while in toggling mode, rst you must disable the mlxfwstress tool, and only after that disable the stressor.
+
+- Clear semaphore:
+
+Note: This functionality is supported in ConnectX-3 Pro adapter cards only.
+
+## mlxfwstress Synopsis
+
+```
+# mlxfwstress [-d|--dev <DeviceName>] [-h|--help] [-v|--version] stress-type <Stress type>] [--iterations <Iterations>] [--stressdelay <Stress delay>] [--max-rand-on <Max rand on>] [--hang-type
+```
+
+```
+[-o|--operation <Operation>] [--rand-mode <Random mode>] [-t|-<Hang type>] [--seed <seed>] [--toggle-time <x,y>]
+```
+
+## where:
+
+| -d&#124;--dev <DeviceName>          | Perform operation for a specied device                                 |
+|-------------------------------------|------------------------------------------------------------------------|
+| -h&#124;--help                      | Show this message and exit                                             |
+| -v&#124;--version                   | Show the executable version and exit                                   |
+| -o&#124;--operation <Operation>     | Choose operation: on, o, clear_all, random query, clear_semaphore      |
+| --rand-mode <Random mode>           | Choose a random mode: single, wild                                     |
+| -t&#124;--stress-type <Stress type> | Specify a list of stress types separated by comma. (See Stress Types.) |
+| --iterations <Iterations>           | Specify the number of iterations.                                      |
+
+| --stress-delay <Stress delay>   | Specify the stress delay in seconds (can be oat). Note: Some stressows may take more time. Recommended values: 0-1     |
+|---------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| --max-rand-on <Max rand on>     | Specify the maximal time a stress is allowed to be on in random mode in seconds. Recommended values (0,1] Default is 1 |
+| --hang-type <Hang type>         | Specify a list of hang types separated by comma. (See Hang Types.)                                                     |
+| --seed <seed>                   | Specify the seed for the random.                                                                                       |
+| --toggle-time <x,y>             | Toggle time after o, both in seconds (can be oat). If y is not supplied the tool will use equal values for x and y     |
+
+## Stress Types
+
+## ConnectX-4/ConnectX-4 Lx/ConnectX-5 Adapter Cards Stress Types
+
+The following are the stress types available for ConnectX-4/ConnectX-4 Lx/ConnectX-5 adapter cards:
+
+| Category     | Stress Type                     | Description                                               | Notes   |
+|--------------|---------------------------------|-----------------------------------------------------------|---------|
+| Transpar ent | PAUSE_STORM_GENERATIO N         | Generates pause frames from the device toward the network |         |
+| Transpar ent | INVALIDATE_INTERNAL_CAC HE_RX_1 | Invalidates STE cache                                     |         |
+| Transpar ent | INVALIDATE_INTERNAL_CAC HE_RX_2 | Invalidates qp L0 cache (RX)                              |         |
+| Transpar ent | INVALIDATE_INTERNAL_CAC HE_RX_3 | Invalidates dct L0 cache (RX)                             |         |
+| Transpar ent | INVALIDATE_INTERNAL_CAC HE_RX_4 | Invalidates scatter list cache in RX                      |         |
+| Transpar ent | INVALIDATE_INTERNAL_CAC HE_CQ   | Invalidates CQC cache                                     |         |
+
+| Category   | Stress Type                          | Description                          | Notes                                                                                                            |
+|------------|--------------------------------------|--------------------------------------|------------------------------------------------------------------------------------------------------------------|
+|            | INVALIDATE_INTERNAL_CAC HE_SX1       | Invalidates SXDC cache               |                                                                                                                  |
+|            | INVALIDATE_INTERNAL_CAC HE_RX_5      | Invalidates LDB cache                |                                                                                                                  |
+|            | INVALIDATE_INTERNAL_CAC HE_GENERAL_1 | Invalidates RO caches                |                                                                                                                  |
+|            | INVALIDATE_INTERNAL_CAC HE_SX2       | Invalidates pkey cache (SX)          |                                                                                                                  |
+|            | INVALIDATE_INTERNAL_CAC HE_SX3       | Invalidates guid cache (SX)          |                                                                                                                  |
+|            | INVALIDATE_INTERNAL_CAC HE_QP        | Invalidates QPC (main QP cache unit) |                                                                                                                  |
+| Hang FW/HW | PACKET_DROP                          | Drops N packets on portx             | This type requires the following extra ags: num_of_pack ets - 8 bit (max 15) port_num - 8 bit (should be 1 or 2) |
+
+## ConnectX-3 Pro Adapter Cards Stress Types
+
+The following are the stress types available for ConnectX-3 Pro adapter cards:
+
+<!-- image -->
+
+## Note
+
+Stressors in "Transparent" category that are active for more than 100 msec, may cause resiliency.
+
+| Categor y    | Stress Type                                                                                         | Description                                                                                   |
+|--------------|-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
+| Transpa rent | STOP_CE_INSTAGE _EQE                                                                                | Stops sending EQEs created by the hardware (not the ones created by the rmware).              |
+| Transpa rent | STOP_EDBH                                                                                           | Stops the handling of external doorbells.                                                     |
+| Transpa rent | STOP_IDBH                                                                                           | Stops the handling of internal doorbells.                                                     |
+| Transpa rent | STOP_QPC_MISS_ MACHINE_0 STOP_QPC_MISS_ MACHINE_1 STOP_QPC_MISS_ MACHINE_2 STOP_QPC_MISS_ MACHINE_3 | Spots reading a QPC from the ICM on a miss-blocking hardware/rmware that accesses the QPC     |
+| Transpa rent | LOCK_CEGW                                                                                           | Locks the CQE gateway.                                                                        |
+| Transpa rent | LOCK_OBGW_TPT LOCK_OBGW_TCU LOCK_OBGW_SXD                                                           | Locks the OBGW (access to the host memory gateway).                                           |
+| Transpa rent | LOCK_QPCGW_RX                                                                                       | Locks QPCGW.                                                                                  |
+| Transpa rent | LOCK_SEMAPHOR E_IPC_RX0 LOCK_SEMAPHOR E_IPC_RX1 LOCK_SEMAPHOR E_IPC_LDB LOCK_SEMAPHOR E_IPC_SX1     | Locks the IPC semaphore.                                                                      |
+| Transpa rent | INVALIDATE_CACH ES                                                                                  | Invalidates caches.                                                                           |
+| Perform ance | STOP_SXP_VL_AR B_PORT1 STOP_SXP_VL_AR B_PORT2                                                       | Stops transmission of packets to the wire. Causes head- of-line packet drop (HLL) if enabled. |
+| Perform ance | RX_BACKPRESSU RE                                                                                    | Stops the RX pipe - back-pressure to wire- sending tx pauses.                                 |
+| Perform ance | DROP_PACKETS_T X                                                                                    | Drops packets on the TX side.                                                                 |
+
+## Turning On Stress Types
+
+To turn on a specic stress type:
+
+mlxfwstress -d mt4103\_pciconf0 -o on -t STOP\_CE\_INSTAGE\_EQE
+
+-------------------------------------------------
+
+Operation: [ON]
+
+-------------------------------------------------
+
+Turning ON stress type: stop\_ce\_instage\_eqe -PASSED
+
+To turn on a set of stress types:
+
+mlxfwstress -d mt4103\_pciconf0 -o on -t STOP\_CE\_INSTAGE\_EQE,STOP\_QPC\_MISS\_MACHINE\_3,LOCK\_SEMAPHORE\_IPC\_RX1
+
+-------------------------------------------------
+
+Operation: [ON]
+
+-------------------------------------------------
+
+Turning ON stress type: stop\_ce\_instage\_eqe -PASSED
+
+Turning ON stress type: stop\_qpc\_miss\_machine\_3 -PASSED
+
+Turning ON stress type: lock\_semaphore\_ipc\_rx1 -PASSED
+
+To turn on all the available stress types:
+
+mlxfwstress -d mt4119\_pciconf0 -t ALL -o on
+
+Random seed: [
+
+1587969653 ]
+
+-------------------------------------------------
+
+Operation:         [ON]
+
+-------------------------------------------------
+
+Turning ON stress type: INVALIDATE\_INTERNAL\_CACHE\_CQ
+
+-PASSED
+
+Turning ON stress type: INVALIDATE\_INTERNAL\_CACHE\_GENERAL\_1
+
+- -PASSED
+
+Turning ON stress type: INVALIDATE\_INTERNAL\_CACHE\_QP
+
+- -PASSED
+
+Turning ON stress type: INVALIDATE\_INTERNAL\_CACHE\_RX\_1
+
+- -PASSED
+
+Turning ON stress type: INVALIDATE\_INTERNAL\_CACHE\_RX\_2
+
+- -PASSED
+
+Turning ON stress type: INVALIDATE\_INTERNAL\_CACHE\_RX\_3
+
+- -PASSED
+
+Turning ON stress type: INVALIDATE\_INTERNAL\_CACHE\_RX\_4
+
+- -PASSED
+
+Turning ON stress type: INVALIDATE\_INTERNAL\_CACHE\_RX\_5
+
+- -PASSED
+
+Turning ON stress type: INVALIDATE\_INTERNAL\_CACHE\_SX1
+
+- -PASSED
+
+Turning ON stress type: INVALIDATE\_INTERNAL\_CACHE\_SX2
+
+- -PASSED
+
+Turning ON stress type: INVALIDATE\_INTERNAL\_CACHE\_SX3
+
+- -PASSED
+
+## Turning O Stress Types
+
+To turn o a specic stress type:
+
+mlxfwstress -d mt4103\_pciconf0 -o off -t STOP\_CE\_INSTAGE\_EQE
+
+-------------------------------------------------
+
+Operation: [OFF]
+
+-------------------------------------------------
+
+Turning OFF stress type: stop\_ce\_instage\_eqe -PASSED
+
+To turn o a set of stress types:
+
+mlxfwstress -d mt4103\_pciconf0 -o off -t
+
+```
+STOP_CE_INSTAGE_EQE,STOP_QPC_MISS_MACHINE_3,LOCK_SEMAPHORE_IPC_RX1 -------------------------------------------------Operation: [OFF] -------------------------------------------------Turning OFF stress type: stop_ce_instage_eqe -PASSED Turning OFF stress type: stop_qpc_miss_machine_3 -PASSED Turning OFF stress type: lock_semaphore_ipc_rx1 -PASSED
+```
+
+## Querying the Stress Types
+
+To query the state of all stress types:
+
+```
+mlxfwstress -d mt4117_pciconf0 -o query -t ALL ------------------------------------------------- Operation:         [QUERY] ------------------------------------------------- Querying stress type: INVALIDATE_INTERNAL_CACHE_CQ - ENABLED Querying stress type: INVALIDATE_INTERNAL_CACHE_GENERAL_1 - ENABLED Querying stress type: INVALIDATE_INTERNAL_CACHE_QP - ENABLED Querying stress type: INVALIDATE_INTERNAL_CACHE_RX_1 - ENABLED Querying stress type: INVALIDATE_INTERNAL_CACHE_RX_2 - ENABLED Querying stress type: INVALIDATE_INTERNAL_CACHE_RX_3 - ENABLED Querying stress type: INVALIDATE_INTERNAL_CACHE_RX_4 - ENABLED
+```
+
+| Querying      | stress        | type:         | INVALIDATE_INTERNAL_CACHE_RX_5   | -             |
+|---------------|---------------|---------------|----------------------------------|---------------|
+| NOT SUPPORTED | NOT SUPPORTED | NOT SUPPORTED | NOT SUPPORTED                    | NOT SUPPORTED |
+| Querying      | stress        | type:         | INVALIDATE_INTERNAL_CACHE_SX1    | -             |
+| ENABLED       | ENABLED       | ENABLED       | ENABLED                          | ENABLED       |
+| Querying      | stress        | type:         | INVALIDATE_INTERNAL_CACHE_SX2    | -             |
+| ENABLED       | ENABLED       | ENABLED       | ENABLED                          | ENABLED       |
+| Querying      | stress        | type:         | INVALIDATE_INTERNAL_CACHE_SX3    | -             |
+| ENABLED       | ENABLED       | ENABLED       | ENABLED                          | ENABLED       |
+
+## Hang Types
+
+## ConnectX-4/ConnectX-4 Lx/ConnectX-5 Adapter Cards Hang Types
+
+The following are the hang types available for ConnectX-4/ConnectX-4 Lx/ConnectX-5 adapter cards:
+
+| Category   | Stress Type   | Description                     | Notes                                                                                                                       |
+|------------|---------------|---------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| Hang FW/HW | FFSER         | Initialize FaultInjector object | This hang type is supported in BlueField-2 device only. No extraag is required. This type requires the following extra ags: |
+
+```
+mlxfwstress -d  mt4115_pciconf0 -o on --hang-type STOP_RX_PER_PRIO --extra %STOP_RX_PER_PRIO[ 0x00100FF ] Random seed: [ 1588056318 ] -------------------------------------------------Operation:         [ON] -------------------------------------------------
+```
+
+Turning ON hang type: STOP\_RX\_PER\_PRIO
+
+PASSED
+
+To turn this Hang Type, the command must be executed in the following format:
+
+Example:
+
+mlxfwstress -d mt4115\_pciconf0 -o on --hang-type STOP\_RX\_PER\_PRIO --extra % STOP\_RX\_PER\_PRIO [ 0x000100FF ]
+
+output:
+
+Random seed: [
+
+1573642282 ]
+
+-------------------------------------------------
+
+Operation: [ON]
+
+-------------------------------------------------
+
+Turning ON hang type: STOP\_RX\_PER\_PRIO-PASSED
+
+## Turning On Hang Types
+
+To turn on a specic hang type:
+
+mlxfwstress -d mt4103\_pciconf0 -o on --hang-type HANG\_SX1
+
+-------------------------------------------------
+
+Operation: [ON]
+
+-------------------------------------------------
+
+Turning ON hang type: Sx1 -PASSED
+
+To turn on a set of hang types:
+
+mlxfwstress -d mt4103\_pciconf0 -o on --hang-type HANG\_SX1,HANG\_RX1
+
+-------------------------------------------------
+
+-
+
+Operation: [ON]
+
+-------------------------------------------------
+
+Turning ON hang type: Sx1 -PASSED
+
+Turning ON hang type: Rx1 -PASSED
+
+## Turning O Hang Types
+
+To turn o a specic hang type:
+
+mlxfwstress -d mt4103\_pciconf0 -o off --hang-type HANG\_SX1
+
+-------------------------------------------------
+
+Operation: [OFF]
+
+-------------------------------------------------
+
+Turning OFF hang type: Sx1 -PASSED
+
+To turn o a set of hang types:
+
+mlxfwstress -d mt4103\_pciconf0 -o off --hang-type HANG\_SX1,HANG\_RX1
+
+-------------------------------------------------
+
+Operation: [OFF]
+
+-------------------------------------------------
+
+Turning OFF hang type: Sx1 -PASSED
+
+Turning OFF hang type: Rx1 -PASSED
+
+## Querying the Hang Types
+
+To query the state of all hang types:
+
+```
+mlxfwstress -d mt4103_pciconf0 -o query --hang-type ALL
+```
+
+```
+-------------------------------------------------Operation: [QUERY] -------------------------------------------------Querying hang type: Sx1 -ENABLED Querying hang type: Rx1 -ENABLED Querying hang type: Tx -ENABLED Querying hang type: Rx -ENABLED
+```
+
+## Clearing all Stress/Hang Types
+
+To clear all stress/hang types:
+
+```
+mlxfwstress - d mt4103_pciconf0 -o clear_all -------------------------------------------------Operation: [CLEAR_ALL] -------------------------------------------------Turning OFF hang type: Sx1 -PASSED Turning OFF hang type: Rx1 -PASSED Turning OFF hang type: Tx -PASSED Turning OFF hang type: Rx -PASSED Turning OFF stress type: stop_ce_instage_eqe -PASSED Turning OFF stress type: stop_sxp_vl_arb_port1 -PASSED Turning OFF stress type: stop_sxp_vl_arb_port2 -PASSED Turning OFF stress type: stop_edbh -PASSED Turning OFF stress type: stop_idbh -PASSED Turning OFF stress type: stop_qpc_miss_machine_0 -PASSED Turning OFF stress type: stop_qpc_miss_machine_1 -PASSED Turning OFF stress type: stop_qpc_miss_machine_2 -PASSED Turning OFF stress type: stop_qpc_miss_machine_3 -PASSED Turning OFF stress type: lock_cegw -PASSED Turning OFF stress type: lock_obgw_tpt -PASSED
+```
+
+```
+Turning OFF stress type: lock_obgw_tcu -PASSED Turning OFF stress type: lock_obgw_sxd -PASSED Turning OFF stress type: lock_qpcgw_rx -PASSED Turning OFF stress type: lock_semaphore_ipc_sx1 -PASSED Turning OFF stress type: lock_semaphore_ipc_rx0 -PASSED Turning OFF stress type: lock_semaphore_ipc_rx1 -PASSED Turning OFF stress type: lock_semaphore_ipc_ldb -PASSED Turning OFF stress type: invalidate_caches -PASSED
+```
+
+## Clearing the Semaphore
+
+To clear the semaphore:
+
+```
+mlxfwstress -d mt4103_pciconf0 -o clear_semaphore -------------------------------------------------Operation: [CLEAR_SEMAPHORE] -------------------------------------------------Semaphore was cleared successfully
+```
+
+## Random Operation
+
+There are two random modes you can choose from:
+
+- Single - gives a set of stress types, in each iteration one stress type is chosen an toggled ON/OFF according to his current state
+- Wild - gives a set of stress types, in each iteration a random subset of stress types is chosen and toggled ON/OFF according to their current state
+
+## Setting the Random Mode for the Stress Types
+
+To set the Single Mode:
+
+```
+mlxfwstress -d mt4103_pciconf0 -o random --rand-mode single -t STOP_CE_INSTAGE_EQE --stress-delay 0.2 --iterations 10 -------------------------------------------------Operation: [RANDOM] -------------------------------------------------############################################# Random: Iterations delay: 0.2 [sec] Iterations number: 10 Max on time: 1 [sec] ############################################# RANDOM ITERATION: [ 1 ] [stop_ce_instage_eqe]: [ON] , duration since last operation: 0 [ms] RANDOM ITERATION: [ 2 ] [stop_ce_instage_eqe]: [OFF], duration since last operation: 200 [ms] RANDOM ITERATION: [ 3 ] [stop_ce_instage_eqe]: [ON] , duration since last operation: 201 [ms] RANDOM ITERATION: [ 4 ] [stop_ce_instage_eqe]: [OFF], duration since last operation: 200 [ms] RANDOM ITERATION: [ 5 ] [stop_ce_instage_eqe]: [ON] , duration since last operation: 200 [ms] RANDOM ITERATION: [ 6 ] [stop_ce_instage_eqe]: [OFF], duration since last operation: 201 [ms] RANDOM ITERATION: [ 7 ] [stop_ce_instage_eqe]: [ON] , duration since last operation: 200 [ms] RANDOM ITERATION: [ 8 ] [stop_ce_instage_eqe]: [OFF], duration since last operation: 201 [ms]
+```
+
+```
+RANDOM ITERATION: [ 9 ] [stop_ce_instage_eqe]: [ON] , duration since last operation: 200 [ms] Turning OFF stress type: stop_ce_instage_eqe RANDOM ITERATION: [ 10 ] [stop_ce_instage_eqe]: [ON] , duration since last operation: 200 [ms] ======================================================

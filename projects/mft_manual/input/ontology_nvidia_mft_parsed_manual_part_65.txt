@@ -1,0 +1,7 @@
+= 0x0d
+```
+
+To read all the Eeprom of the cable:
+
+```
+mlxcables -d mt4115_pciconf0_cable_0 --read_all_regs Available registers per page: ===================================================

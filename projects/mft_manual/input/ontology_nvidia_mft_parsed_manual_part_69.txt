@@ -1,0 +1,12 @@
+ENTITY: /dev/mst/mt4099_pci_cr0 (Hardware Component)
+TECHNICAL DEFINITION: Access device of the mt4099 PCI controller via the M-Systems MT storage driver.
+RULES: /dev/mst/mt4099_pci_cr0 manages direct access to the M-Systems MT storage device at the /PCI/e/domain:bus:dev.fn address space.
+
+CONNECTIONS: /dev/mst/mt4099_pci_cr0 -> manages direct access for -> /PCI/e/domain:bus:dev.fn
+
+ENTITY: 92 Chip revision is: B0 (Hardware Component)
+TECHNICAL DEFINITION: Describes the hardware component with the 92 chip, indicating it has undergone revision B0.
+RULES: None
+
+CONNECTIONS: None
+

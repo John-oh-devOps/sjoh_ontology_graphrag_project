@@ -1,0 +1,14 @@
+= 3.5 . 701 cpu=AMD64 Description: UID GuidsNumber Base GUID: ec0d9a030048af2a 4 Base MAC: ec0d9a48af2a 4 Image VSD: N/A Device VSD: N/A PSID: MT\_0000000080 Security Attributes: N/A
+
+5. For the rmware update to take eect, you need to either reboot the server or run:
+6. Validate the rmware update by a query.
+
+```
+# mlxfwreset -d /dev/mst/mt4119_pciconf0 -y r
+```
+
+## Using mst:
+
+# mst start
+
+# flint -d /dev/mst/mt4119\_pciconf0 q Image type:            FS4 FW Version: 16.25 . 1042 FW Release Date: 15.5 . 2019 Product Version: 16.25 . 1042 Rom Info:              type=UEFI version

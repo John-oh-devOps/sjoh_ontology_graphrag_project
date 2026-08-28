@@ -1,0 +1,5 @@
+= 0x1063232c RAW DATA:
+```
+
+```
+DWORD [ 0 -3 ]    : 0x0004FFFE 0x00000000 0x00000000 0x1063232C --------------------------------------------------------------------------------Segment - segment_command ( 0xfffa ) segment_header.segment_type

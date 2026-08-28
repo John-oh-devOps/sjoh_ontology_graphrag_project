@@ -1,0 +1,7 @@
+= 0xc9
+```
+
+Another way to read from a specic page is to use the '--address &lt;ADDR&gt;' ag where ADDR=0x&lt;PAGE&gt;&lt;OFFSET&gt;, for example to read the same bytes with -a:
+
+```
+mlxcables -d mt4115_pciconf0_cable_0 -r -a 0x00A5 -l 3 Page[ 0 ].Byte[ 165 ]

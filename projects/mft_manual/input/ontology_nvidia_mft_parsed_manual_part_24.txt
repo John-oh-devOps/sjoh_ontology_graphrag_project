@@ -1,0 +1,60 @@
+= 92 Chip revision is: 00 FPGA devices: -------------------/dev/mst/mt4117_pciconf0_fpga
+```
+
+<!-- image -->
+
+## Note
+
+The mlx5\_fpga\_tools and the mlx\_accel\_tools modules must be down before trying to recover the FPGA mst Device Interface.
+
+## Burning the FPGA's Flash Device using the mlx\_fpga Burning Tool
+
+mlx\_fpga tool burns a .bin le onto the FPGA ash device.
+
+The Innova Flex .bin le must be generated according to the instructions listed in the Innova Flex Adapter Card User Manual.
+
+<!-- image -->
+
+## Note
+
+It is recommended to burn the FPGA device using an RDMA device as it faster and it shortens the burning time.
+
+1. Burn the image.
+2. Load the FPGA image from ash according to 'Loading the Tool' below or power cycle the machine for change to take eect.
+
+```
+# mlx_fpga -d <device> burn image.bin
+```
+
+## Loading the Tool
+
+Load an FPGA image from user congurable ash:
+
+```
+# mlx_fpga -d <device> l/load <optional: load options>
+```
+
+where &lt;optional: load options&gt; is:
+
+| --factory   | Load FPGA image from factory ash               |
+|-------------|------------------------------------------------|
+| --user      | Load FPGA image from user ash [Default option] |
+
+## Debugging the Tool
+
+Reading One Debug Register:
+
+# mlx\_fpga -d &lt;device&gt; read 0x0
+
+Writing One Debug Register:
+
+# mlx\_fpga -d &lt;device&gt; write 0x0 0x0
+
+## Updating the FPGA Image
+
+In order to verify the new image burned to the FPGA, the user can use mlx\_fpga tool and read the following registers:
+
+| Name           | Addre ss   | Rang e    | Defa ult   | RW   | Description                                                                                                                                                                                                         |
+|----------------|------------|-----------|------------|------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| image_v ersion | 0x900 000  | 31:00 :00 | 0x0        | RO   | Version of the image increased on every synthesis.                                                                                                                                                                  |
+| image_d ate    | 0x900 004  | 31:00 :00 | 0x0        | RO   | Image date of creation. The hex number is actually the decimal value, i.e. 0x12011995 means 12/01/ 1995 in DD/MM/YY: bits [31:24]

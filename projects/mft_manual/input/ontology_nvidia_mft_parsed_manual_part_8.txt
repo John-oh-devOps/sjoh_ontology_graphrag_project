@@ -1,0 +1,427 @@
+= "0002c903002ef501" /> <Status> update required </Status> <Description> Connect-IB Host Channel Adapter; single-port QSFP; FDR 56Gb/s; PCIe2. 0 x16; RoHS R6 </Description> </Device> </Devices>
+```
+
+## Archived Images Content
+
+Supports listing the contents of images archive.
+
+- When running this command, the tool will list all rmware images within this PLDM package for each image it displays.
+
+Usage:
+
+```
+mlxfwmanager -i <pldm-path> --list-content
+```
+
+- When running this command, the tool will list all rmware images within this mfa package.
+
+Usage:
+
+```
+mlxfwmanager -i <mfa-file> --list-content
+```
+
+For each image, it displays the following: PSID, Part Number, rmware version, and device description.
+
+## Updating the Device
+
+To update a device on the machine, use the following command line: (Note: If only PXE rom needs update, please add -f to the command line.)
+
+```
+# mlxfwmanager -u -d <device> -i <existingMFAFile>
+```
+
+## Example:
+
+```
+mlxfwmanager -u -d 0000 : 09 : 00.0 -i fw-ConnectX3-rel2.32 . 5000 .mfa Querying Mellanox devices firmware ... Device # 1 : ----------Device Type:     ConnectX3 Part Number:     MCX354A-FCA_A2-A4 Description:     ConnectX3 VPI adapter card; dual-port QSFP; FDR IB (56Gb/s) and 40GigE; PCIe3. 0 x8 8GT/s; RoHS R6 PSID:            MT_1020120019 PCI Device Name: 0000 : 09 : 00.0 Port1 GUID:      0002c9000100d051 Port2 MAC:       0002c9000002 Versions:        Current      Available FW 2.31 . 5050 2.32 . 5000 Status: Update required ---------
+```
+
+## Updating the Device Online
+
+To update the device online on the machine from website, use the following command line:
+
+```
+mlxfwmanager --online -u -d <device>
+```
+
+Example:
+
+```
+mlxfwmanager --online -u -d 0000 : 09 : 00.0 -y Querying Mellanox devices firmware ... Device # 1 : ----------Device Type:      ConnectX3Pro Part Number:      MCX354A-FCC_Ax Description:      ConnectX3 Pro VPI adapter card; dual-port QSFP; FDR IB (56Gb/s) and 40GigE;PCIe3. 0 x8 8GT/s;RoHS R6 PSID:             MT_1090111019 PCI Device Name: 0000 : 09 : 00.0 Port1 GUID:       0002c90300e955e1 Port2 GUID:       0002c90300e955e2 Versions:         Current        Available FW 2.32 . 5506 2.33 . 5000 PXE 3.4 . 0460 3.4 . 0460 Status: Update required ---------Found 1 device(s) requiring firmware update... Device # 1 Release notes: ------------------------Version 2.33 . 5000 contains the following features/bug fixes: 1 - Virtual QoS support.
+```
+
+```
+2 - RX buffer optimizations for DSCP mode. 3 - SMBUS ARP support. 4 - RDMA Retransmission optimization. 5 - NVCONFIG: UAR BAR change support. 6 - Sideband connectivity improvements (IPMI,NCSI). For full list of features and bug fixes please see full release notes at: ConnectX3: http: //www.mellanox.com/pdf/firmware/ConnectX3-FW-2_33_5000-release_notes.pdf ConnectX3Pro: http: //www.mellanox.com/pdf/firmware/ConnectX3Pro-FW-2_33_5000-release_notes.pdf ------------------------Please wait while downloading MFA(s) 100 % Device # 1 : Updating FW ... Done Restart needed for updates to take effect.
+```
+
+## Downloading Firmware Images and Firmware Update Packages
+
+To download rmware images/rmware update packages, use the following command line:
+
+```
+mlxfwmanager --download <DownloadDir> --download-device <DeviceType> --download-os <OS> --download-type <DownloadType>
+```
+
+To get the list of the supported devices or OSes, use the ag "--get-download-opt OPT"
+
+```
+mlxfwmanager --get-download-opt OS esxi_6_5_native esxi_6_native fbsd10_64 linux linux_arm64 linux_ppc64
+```
+
+```
+linux_ppc64le linux_x64 windows windows_x64 mlxfwmanager --get-download-opt Device All
+```
+
+Examples:
+
+Downloading Firmware Images/Firmware Update Packages:
+
+```
+mlxfwmanager --download /tmp/DownloadDir --download-device All -download-os All --download-type self_extractor ------ Files To Be Downloaded -----All : -----<Files>: 0 - linux_x64/mlxup 1 - windows/mlxup.exe 2 - esxi_6_native/mlxup 3 - windows_x64/mlxup.exe 4 - linux_ppc64/mlxup 5 - linux_arm64/mlxup 6 - linux_ppc64le/mlxup 7 - linux/mlxup 8 - fbsd10_64/mlxup 9 - esxi_6_5_native/mlxup <Release Notes>: For more details, please refer to the following FW release notes: 1 - ConnectX3 ( 2.42 . 5000 ): http: //www.mellanox.com/pdf/firmware/ConnectX3-FW-2_42_5000-release_notes.pdf
+```
+
+```
+2 - ConnectX3Pro ( 2.42 . 5000 ): http: //www.mellanox.com/pdf/firmware/ConnectX3-Pro-FW-2_42_5000-release_notes.pdf 3 - Connect-IB ( 10.16 . 1200 ): http: //www.mellanox.com/pdf/firmware/ConnectIBFW-10_16_1200-release_notes.pdf 4 - ConnectX4 ( 12.28 . 2008 ): https: //docs.mellanox.com/display/ConnectX4Firmwarev12282006 5 - ConnectX4Lx ( 14.30 . 1004 ): https: //docs.mellanox.com/display/ConnectX6LxFirmwarev14301004 6 - ConnectX5 ( 16.30 . 1004 ): https: //docs.mellanox.com/display/ConnectX5Firmwarev16301004 7 - ConnectX6 ( 20.30 . 1004 ): https: //docs.mellanox.com/display/ConnectX6Firmwarev20301004 8 - ConnectX6Dx ( 22.30 . 1004 ): https: //docs.mellanox.com/display/ConnectX6DxFirmwarev22301004 9 - ConnectX6Lx ( 26.30 . 1004 ): https: //docs.mellanox.com/display/ConnectX6LxFirmwarev26301004 10 - BlueField ( 18.30 . 1004 ): N/A 11 - BlueField2 ( 24.30 . 1004 ): N/A Perform Download? [y/N]: y Please wait while downloading Files to : '/tmp/DownloadDir' 0 - linux_x64/mlxup : Done 1 - windows/mlxup.exe : Done 2 - esxi_6_native/mlxup : Done 3 - windows_x64/mlxup.exe : Done 4 - linux_ppc64/mlxup : Done 5 - linux_arm64/mlxup : Done 6 - linux_ppc64le/mlxup : Done 7 - linux/mlxup : Done 8 - fbsd10_64/mlxup : Done 9 - esxi_6_5_native/mlxup : Done Downloading file(s) to : '/tmp/DownloadDir' is done successfully
+```
+
+Downloading rmware images/rmware update packages using custom key:
+
+```
+mlxfwmanager --download /tmp/DownloadDir --download-device All -download-os All --download-type All --key last_release ------ Files To Be Downloaded -----All : -----<Files>: 0 - Mellanox_Firmware_20210407.mfa 1 - linux_x64/mlxup 2 - windows/mlxup.exe 3 - esxi_6_native/mlxup 4 - windows_x64/mlxup.exe 5 - linux_ppc64/mlxup 6 - linux_arm64/mlxup 7 - linux_ppc64le/mlxup 8 - linux/mlxup 9 - fbsd10_64/mlxup 10 - esxi_6_5_native/mlxup <Release Notes>: For more details, please refer to the following FW release notes: For more details, please refer to the following FW release notes: 1 - ConnectX3 ( 2.42 . 5000 ): http: //www.mellanox.com/pdf/firmware/ConnectX3-FW-2_42_5000-release_notes.pdf 2 - ConnectX3Pro ( 2.42 . 5000 ): http: //www.mellanox.com/pdf/firmware/ConnectX3-Pro-FW-2_42_5000-release_notes.pdf 3 - Connect-IB ( 10.16 . 1200 ): http: //www.mellanox.com/pdf/firmware/ConnectIBFW-10_16_1200-release_notes.pdf 4 - ConnectX4 ( 12.28 . 2008 ): https: //docs.mellanox.com/display/ConnectX4Firmwarev12282006
+```
+
+```
+5 - ConnectX4Lx ( 14.30 . 1004 ): https: //docs.mellanox.com/display/ConnectX6LxFirmwarev14301004 6 - ConnectX5 ( 16.30 . 1004 ): https: //docs.mellanox.com/display/ConnectX5Firmwarev16301004 7 - ConnectX6 ( 20.30 . 1004 ): https: //docs.mellanox.com/display/ConnectX6Firmwarev20301004 8 - ConnectX6Dx ( 22.30 . 1004 ): https: //docs.mellanox.com/display/ConnectX6DxFirmwarev22301004 9 - ConnectX6Lx ( 26.30 . 1004 ): https: //docs.mellanox.com/display/ConnectX6LxFirmwarev26301004 10 - BlueField ( 18.30 . 1004 ): N/A 11 - BlueField2 ( 24.30 . 1004 ): N/A Perform Download? [y/N]: y Please wait while downloading Files to : '/tmp/DownloadDir' 0 - Mellanox_Firmware_20210407.mfa : Done 1 - linux_x64/mlxup : Done 2 - windows/mlxup.exe : Done 3 - esxi_6_native/mlxup : Done 4 - windows_x64/mlxup.exe : Done 5 - linux_ppc64/mlxup : Done 6 - linux_arm64/mlxup : Done 7 - linux_ppc64le/mlxup : Done 8 - linux/mlxup : Done 9 - fbsd10_64/mlxup : Done 10 - esxi_6_5_native/mlxup : Done Downloading file(s) to : '/tmp/DownloadDir' is done successfully
+```
+
+## UPMF
+
+Update Package for NVIDIA Firmware (UPMF) is a new method used to distribute rmware to end users. Instead of providing multiple binary les (one for each board type) and burning them using the int tool, the UPMF method requires only a single standalone le.
+
+The UPMF is a self-extracting executable that contains a set of rmware binary images, and the mlxfwmanager rmware update tool.
+
+UPMF provides:
+
+- Single le per rmware release
+- Simple 'one click' rmware update
+- Compact size (achieved by ecient compression of the rmware images)
+- No installation required
+
+When executed, the UPMF:
+
+- Extracts its content into a temporary location
+- Scans the locally installed NVIDIA devices rmware versions
+- Performs rmware updates if needed
+- Cleans up temporary les
+
+## UPMF Generation Flow
+
+The mlx\_fwsfx\_gen tool is used for OEMs that wish to create their own UPMFs that contain their own customized rmware images.
+
+To install the mlx\_fwsfx\_gen tool, the installation script should be run with the "--oem" command line option.
+
+## mlx\_fwsfx\_gen Usage
+
+This tool packs the rmware images provided in the input directory and the mlxfwmanager update tool into a single standalone self-extracting executable.
+
+The UPMF generation is supported on Linux and Windows. Being an executable le, the UPMF should be prepared for Linux and Windows separately.
+
+Usage:
+
+```
+# mlx_fwsfx_gen --source-dir <FW images directory> --out-dir <output directory> [--sfx-name <sfx file name>] [--phy-support -phy-img <phy-img>][--extra-args <args>]
+```
+
+## where:
+
+| -- sourc e-dir   | Directory containing NVIDIA rmware images to be included in the package. This option may be used more than once to specify more than one source directory.                                                     |
+|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| --out- dir       | Species the output directory.                                                                                                                                                                                  |
+| -- certi cate    | SSL certicate.                                                                                                                                                                                                 |
+| --phy- suppo rt  | Generate extractor with mlxphyburn support.                                                                                                                                                                    |
+| --phy- img       | PHY rmware image.                                                                                                                                                                                              |
+| --sfx- name      | The self-extracting executable lename. The default name is mlxfwmanager- YYYYMMDD-<build number>, where build number is the previous maximum build number existing in the output directory incremented by one. |
+| -- extra- args   | Extra args passed to mlxfwmanager default arguments. In the case of multiple args, the args are separated by commas. For example: [--extra-args --ret-lvim,-- online]                                          |
+
+UPMF Package Generation Flow
+
+<!-- image -->
+
+## UPMF Generation Example
+
+The below example packs 3 rmware binaries (named fw-ConnectX-3-1.bin, fw-ConnectX3-2.bin, fw-ConnectX-3-3.bin) located in the directory '/tmp/fw-ConnectX-3-dir/' into a Linux UPMF package named /tmp/mlxfwmanager-20171004-1.
+
+mlx\_fwsfx\_gen --source-dir /tmp/fw-ConnectX-3Pro-dir/ --out-dir /tmp/ Package name: /tmp/mlxfwmanager- 20171004 - 1 Contents: Source dirs: /tmp/fw-ConnectX-3Pro-dir Adding file: /etc/mft/ca-bundle.crt sfx\_stub file: /usr/bin/mlx\_sfx\_stub Creating intermediate MFA archive from binary files: 4779 -314A-X00\_Ax~ATT1090111023.bin Huawei\_TD70VMTA\_VA\_CX3Pro\_2P\_40G\_Ax~HUA0020010017.bin Inventec\_U50\_CX3Pro\_10GE\_A1~INV0010110023.bin MCX342A-XCQ\_Ax~MT\_1680116023.bin MCX353A-FCC\_Ax~MT\_1100111019.bin mfa tool: /usr/bin/mlx\_mfa\_gen
+
+```
+mfa cmd: /usr/bin/mlx_mfa_gen -p /tmp/OMs1D5PvHq/srcs.mfa -s /tmp/fw-ConnectX-3Pro-dir Adding bins from /tmp/fw-ConnectX-3Pro-dir Files copied: 5 Querying images ... Files queried: 5 Compressing ... ( this may take a minute) Archive: /tmp/OMs1D5PvHq/srcs.mfa Total time: 0m3s Adding file: /tmp/OMs1D5PvHq/srcs.mfa Adding file: /usr/bin/mlxfwmanager Creating zip /tmp/OMs1D5PvHq/zippackage.zip adding: srcs.mfa (deflated 0 %) adding: mlxfwmanager (deflated 52 %) adding: ca-bundle.crt (deflated 45 %) sfx auto-run command: mlxfwmanager -u --log-on-update --ssl-certificate %ca-bundle.crt% %current-dir% %argv% Log name: /tmp/mlxfwmanager20171004 -1 .log
+```
+
+UPMF Generation with PHY Binary Example
+
+The below example packs 3 rmware binaries (named fw-ConnectX-3-1.bin, fw-ConnectX3-2.bin, fw-ConnectX-3-3.bin) located in the directory '/tmp/fw-ConnectX-3-dir/' and a PHY image '/tmp/Firmware\_1.37.10\_N32722.cld' into a Linux UPMF package named /tmp/mlxfwmanager-20141126-2.
+
+```
+mlx_fwsfx_gen --source-dir /tmp/fw-ConnectX3 -dir --out-dir /tmp --phy-support --phy-img /tmp/ Firmware_1. 37 .10_N32722.cld Creating /tmp/C04TldeQHr/phy_mfa direcotry Package name: /tmp/mlxfwmanager20141126 -2 Contents: Source dirs: /tmp/fw-ConnectX3 -dir
+```
+
+```
+Adding file: /etc/mft/ca-bundle.crt sfx_stub file: /usr/bin/mlx_sfx_stub Creating intermediate MFA archive from binary files: fw-ConnectX3 -1 .bin fw-ConnectX3 -2 .bin fw-ConnectX3 -3 .bin mfa tool: /usr/bin/mlx_mfa_gen mfa cmd: /usr/bin/mlx_mfa_gen -p /tmp/YaH5BAoQ8q/srcs.mfa -s /tmp/fw-ConnectX3 -dir Adding bins from /tmp/fw-ConnectX3 -dir Files copied: 3 Querying images ... Files queried: 3 Compressing ... ( this may take a minute) Archive: /tmp/YaH5BAoQ8q/srcs.mfa Total time: 0m1s Adding file: /tmp/YaH5BAoQ8q/srcs.mfa Adding file: /usr/bin/mlxfwmanager Copying /tmp/Firmware_1. 37 .10_N32722.cld to /tmp/C04TldeQHr/phy_mfa Adding file: /tmp/Firmware_1. 37 .10_N32722.cld Adding file: /usr/bin/mlxphyburn Creating zip /tmp/YaH5BAoQ8q/zippackage.zip adding: srcs.mfa (deflated 0 %) adding: ca-bundle.crt (deflated 45 %) adding: phy_mfa/ (stored 0 %) adding: phy_mfa/Firmware_1. 37 .10_N32722.cld (deflated 44 %) adding: mlxfwmanager (deflated 57 %) adding: mlxphyburn (deflated 60 %) sfx auto-run command: mlxfwmanager -u --log-on-update --ssl-certificate %ca-bundle.crt% %current-dir% %argv% mlxphyburn auto-run command:
+```
+
+```
+mlxphyburn %device% -i ./phy_mfa/Firmware_1. 37 Log name: /tmp/mlxfwmanager20141126 -2 .log
+```
+
+```
+.10_N32722.cld b
+```
+
+## Updating Firmware Using an UPMF
+
+Updating the rmware is done by simply executing the UPMF. Most of the command line options of the mlxfwmanager tool apply also for the UPMF.
+
+For further detail, please refer to mlxfwreset - Loading Firmware on 5th Generation Devices Tool.
+
+Some of the most commonly used command line options are:
+
+| -- force   | Force rmware update even if the rmware in the UPMF is not newer than the one on the device.   |
+|------------|-----------------------------------------------------------------------------------------------|
+| --yes      | Non-interactive mode - assume 'yes' to all questions.                                         |
+
+In addition to the mlxfwmanager tool command line options, the UPMF has 2 additional options:
+
+Additional UPMF self extractor options:
+
+| --sfx-extract-dir <dir>   | Use <dir> for temporary les during execution                                         |
+|---------------------------|--------------------------------------------------------------------------------------|
+| --sfx-no-pause            | Do not wait for user keypress after completion. Note: Thisag is used in Windows OSs. |
+
+Extraction Example
+
+```
+# mlxfwmanager20130717 -1 --sfx-extract-dir ./mydir --sfx-extractonly Extracting to mydir/mlxfwmanager20130717 -1 ... Done
+```
+
+Run the rmware update command:
+
+# ./mydir/mlxfwmanager20130717 -1 /mlxfwmanager -u
+
+## mlxarchive - Binary Files Compression Tool
+
+<!-- image -->
+
+## Note
+
+mlxarchive is not installed by default, and requires installing MFT with the --oem option.
+
+The mlxarchive tool allows the user to create a le with the MFA2 extension. The new le contains several binary les of a given rmware for dierent adapter cards.
+
+mlxarchive accepts the following attributes as its input:
+
+- --bins-dir - The path to a folder with the binary les that will be included in the MFA2 le
+- --version - The MFA2 le's version
+- --out-le - The output of the mlxarchive le (MFA2 le)
+- -m|--mfa2-le mfa2\_le - MFA2 le to parse
+
+Example:
+
+```
+mlxarchive --bins-dir /full/path/to/bin/directory/ --version 1.1 . 1 --out-file out.mfa2 mlxarchive --mfa2-file out.mfa2 Creation Time  : 2019 -09 -18 08 : 35 : 43 Devices 2 PSID : <…> Num of Images 1
+```
+
+```
+Index 0 Version : 10.16 . 1200 Date   : 2019 -09 -18 08 : 35 : 43 PSID : <…> Num of Images 1 Index 1 Version : 10.16 . 1200 Date : 2019 -09 -18 08 : 35 : 43
+```
+
+## mlxarchive Synopsis
+
+```
+[--help] [--version version] [--out-file out_file] [--bins-dir bins_dir] [-m|--mfa2-file mfa2_file]
+```
+
+where:
+
+| --help                    | Shows the help message and exit               |
+|---------------------------|-----------------------------------------------|
+| --version version         | MFA2's version in the following format: x.x.x |
+| --out-le out_le           | The output le                                 |
+| -bins-dir bins_dir        | The directory with the binaries les           |
+| -m&#124;--mfa2-le mfa2_le | Mfa2 le to parse                              |
+
+<!-- image -->
+
+## Info
+
+The .mfa2 le can be used with ethtool to burn adapter cards rmware. The procedure is described in Updating Firmware Using ethtool/devlink and .mfa2 File section.
+
+## mlxcong - Changing Device Conguration Tool
+
+The mlxcong tool allows the user to change some of the device congurations without reburning the rmware. The conguration is kept after reset.
+
+By default, mlxcong shows the congurations that will be loaded in the next boot. For 5th generation devices, it is also possible to query the default congurations and the congurations that are used by the current running rmware.
+
+## Tool Requirements
+
+- mst driver loaded
+- OFED/WinOF driver to be installed and enabled
+- Access to the device through the PCI interface (pciconf/pci\_cr)
+- Changing device congurations enabled.
+
+<!-- image -->
+
+## Note
+
+For changes after a successful conguration to take eect, reboot the system.
+
+## mlxcong Synopsis
+
+```
+# mlxconfig [Options] <commands> [Parameters]
+```
+
+where:
+
+| -d&#124;--dev <device>   | Performs operation for a specied mst device.   |
+|--------------------------|------------------------------------------------|
+
+| -b&#124;--db <lename >                      | Use a specic database le.                                                                                                                                                                                                                                                                           |
+|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -f&#124;--le <conf.le>                      | Raw conguration le.                                                                                                                                                                                                                                                                                 |
+| -h&#124;--help                              | Displays help message.                                                                                                                                                                                                                                                                              |
+| -v&#124;-- version                          | Displays version info.                                                                                                                                                                                                                                                                              |
+| -e&#124;- enable_ve rbosity                 | Show default and current congurations. Note: For 5th generation (Group II) devices, the --enable_verbosity option works with ConnectX-4 rmware v12.14.0016 and above for querying the default congurations, and with ConnectX-4 rmware v12.17.1010 and above for querying the current congurations. |
+| -y&#124;--yes                               | Answers yes in prompt.                                                                                                                                                                                                                                                                              |
+| -a&#124;-- all_attrs                        | Show all attributes in the XML template.                                                                                                                                                                                                                                                            |
+| -p&#124;-- private_ke y                     | pem le for private key.                                                                                                                                                                                                                                                                             |
+| -u&#124;-- key_uuid                         | keypair uuid.                                                                                                                                                                                                                                                                                       |
+| -eng&#124;-- openssl_e ngine                | OpenSSL engine name.                                                                                                                                                                                                                                                                                |
+| -k&#124;-- open_ssl_ key_id                 | OpenSSL key identier                                                                                                                                                                                                                                                                                |
+| -- aws_hsm                                  | Sign in 3S environment.                                                                                                                                                                                                                                                                             |
+| -l&#124;-- private_ke y_label               | Private key label to use for 3S HSM sign.                                                                                                                                                                                                                                                           |
+| -t&#124;-- device_ty pe <switch/h ca/linkx> | Specify the device type.                                                                                                                                                                                                                                                                            |
+
+| -s&#124;-- session_id     | Specify the session id for token keep alive session.                                                                                                            |
+|---------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -st&#124;-- session_ti me | Specify session time for token keep alive session.                                                                                                              |
+| -tkn&#124;-- token_typ e  | Specify token type.                                                                                                                                             |
+| -- sign_algor ithm        | Specify a signature algorithm from the following: RSA4k, RSA3k or ECDSA256.                                                                                     |
+| -- nested_to ken          | Include challenge response for ArcusE.                                                                                                                          |
+| clear_sem aphore          | Clear the tool's semaphore                                                                                                                                      |
+| i[show_co nfs]            | Display information about all congurations                                                                                                                      |
+| q[uery]                   | Queries the supported congurations. Note: Query command will query a single device if a device is specied. Otherwise, it will query all devices on the machine. |
+| r[eset]                   | Resets congurations to their default value                                                                                                                      |
+| s[et]                     | Sets congurations to a specic device                                                                                                                            |
+| set_raw                   | Sets raw conguration le (5th generation/Group II devices only)                                                                                                  |
+| get_raw                   | Gets raw conguration le (5th generation/Group II devices only)                                                                                                  |
+| backup                    | Backs up congurations to a le (only 5th generation (Group II) devices). Use set_raw command to restore le.                                                      |
+| gen_tlvs_f ile            | Generate a List of all TLVs. TLVs output le name must be specied                                                                                                |
+| g[en_xml_ template]       | Generate an XML template. TLVs input le name and XML output le name must be specied                                                                             |
+| xml2raw                   | Generate a Raw le from an XML le. XML input le name and raw output le name must be specied                                                                      |
+| raw2xml                   | Generate an XML le from a Raw le. raw input le name and XML output le name must be specied                                                                      |
+
+| xml2bin                   | Generate binary conguration dump le from XML le. XML input le name and bin output le name must be specied.   |
+|---------------------------|--------------------------------------------------------------------------------------------------------------|
+| create_co nf              | Generate conguration le from XML le. XML input le name and bin output le name must be specied.               |
+| apply                     | Apply a conguration le, that was created with create_conf command. bin input le name must be specied.        |
+| challenge_ request        | Send a token challenge request to the device. Token type must be specied.                                    |
+| remote_to ken_keep_ alive | Start a remote token session for a specied time. session id must be specied.                                 |
+| token_sup ported          | Query which tokens are supported.                                                                            |
+| query_tok en_sessio n     | Query the status of a token session.                                                                         |
+| end_token _session        | End an active token session.                                                                                 |
+
+## Bifurcation Conguration
+
+Before working with the Lego Softbank CG1 and Lego C2 avors, make sure that the device is set to NIC mode (CPU as a RC). Please use the following commands, as specied in the "CPU as RC" column.
+
+## Lego Conguration
+
+| Conguratio n of Lego Systems     | CPU as RC                                                                                                                     | DPU as RC                                                                                                                            |
+|----------------------------------|-------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| Conguratio n to bifurcation mode | To congure a BlueField-3 card as a "CPU is RC" of NVMe (DPU as PCIe switch): mlxconfig -d /dev/mst/mt41692_pciconf0 - y reset | To congure a BlueField-3 card as a "DPU is RC" of NVMe (using SNAP towards the CPU): mlxconfig -d /dev/mst/mt41692_pciconf0 -y reset |
+
+| Conguratio n of Lego Systems   | CPU as RC                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | DPU as RC                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|--------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|                                | mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_SWITCH0_UPSTRAEM_PORT_B US=0 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_SWITCH0_UPSTRAEM_PORT_P EX=0 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS00_HIERARCHY_TYPE=1 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS00_WIDTH=5 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS00_SPEED=4 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS10_HIERARCHY_TYPE=1 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS10_WIDTH=3 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS10_SPEED=4 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS12_HIERARCHY_TYPE=1 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS12_WIDTH=3 | mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS00_HIERARCHY_TYPE=0 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS00_WIDTH=5 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS00_SPEED=4 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS10_HIERARCHY_TYPE=2 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS10_WIDTH=3 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS10_SPEED=4 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS12_HIERARCHY_TYPE=2 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS12_WIDTH=3 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS12_SPEED=4 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS14_HIERARCHY_TYPE=2 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS14_WIDTH=3 |
+
+| Conguratio n of Lego Systems   | CPU as RC                                                                                                                                                                                                                                                                                                                                                                                                                                            | DPU as RC                                                                                                                                                                                                                                                        |
+|--------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|                                | mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS12_SPEED=4 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS14_HIERARCHY_TYPE=1 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS14_WIDTH=3 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS14_SPEED=4 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS16_HIERARCHY_TYPE=1 mlxconfig -d /dev/mst/mt41692_pciconf0 - y s PCI_BUS16_WIDTH=3 mlxconfig -d /dev/mst/mt41692_pciconf0 - | mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS14_SPEED=4 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS16_HIERARCHY_TYPE=2 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS16_WIDTH=3 mlxconfig -d /dev/mst/mt41692_pciconf0 -y s PCI_BUS16_SPEED=4 |
+| Conguring the card in NIC mode | # mlxconfig -d /dev/mst/mt41692_pciconf0 s INTERNAL_CPU_OFFLOAD_ENGINE =1                                                                                                                                                                                                                                                                                                                                                                            | # mlxconfig -d /dev/mst/mt41692_pciconf0 s INTERNAL_CPU_OFFLOAD_ENGIN E=1                                                                                                                                                                                        |
+
+## Examples of mlxcong Usage
+
+## Querying the Device Conguration
+
+To query the device's conguration, use the following command line:
+
+# mlxconfig -d &lt;device&gt; query
+
+ConnectX-3 Example:
+
+# mlxconfig -d /dev/mst/mt4099\_pciconf0 q
+
+Device type: ConnectX-
+
+3
+
+PCI device: /dev/mst/
+
+/dev/mst/mt4099\_pciconf0
+
+Device 1 :
+
+-----------
+
+Configurations:           Next Boot
+
+SRIOV\_EN               True(
+
+1 )
+
+NUM\_OF\_VFS
+
+16
+
+WOL\_MAGIC\_EN\_P1        False(
+
+0 )
+
+WOL\_MAGIC\_EN\_P2        False(
+
+0 )
+
+## Note
+
+N/A means that the device default conguration is set.
+
+## Note
+
+For Array type parameters, the query command will not show a value for it. It will only show you the word "Array" and the range of the array.
+
+- For example: HOST\_CHAINING\_DESCRIPTORS Array[0..7]
+
+- To query the fth element in the array, run: mlxcong -d &lt;device&gt; query HOST\_CHAINING\_DESCRIPTORS[5]
+- To specify a range: mlxcong -d &lt;device&gt; query HOST\_CHAINING\_DESCRIPTORS[3..7]
+- To set the fth element in the array, run: mlxcong -d &lt;device&gt; set HOST\_CHAINING\_DESCRIPTORS[5]=3
+- Or you can set value for more than one element: mlxcong -d &lt;device&gt; set HOST\_CHAINING\_DESCRIPTORS[3..7]=3
+
+## ConnectX-4 Lx Example:
+
+```
+# mlxconfig -d /dev/mst/mt4117_pciconf0 --enable_verbosity q Device # 1 : ----------Device type: ConnectX4LX PCI device: /dev/mst/mt4117_pciconf0 Configurations:      Default     Current       Next Boot * NUM_OF_VFS 8 5 5 SRIOV_EN           True( 1 )     True( 1 )      True( 1 ) The '*' shows parameters with next value different from default /current value.
+```
+
+## Setting Device Conguration
+
+To set the device conguration, use the following command line:
+
+```
+# mlxconfig -d <device> set [Parameters....]
+```
+
+## Example:
+
+```
+# mlxconfig -d /dev/mst/mt4099_pciconf0 set WOL_MAGIC_EN_P2

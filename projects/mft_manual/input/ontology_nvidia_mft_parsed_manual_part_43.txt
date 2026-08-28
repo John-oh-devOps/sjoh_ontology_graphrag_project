@@ -1,0 +1,11 @@
+= Do you want to continue ? (y/n) [n] : y Sending access register...
+```
+
+Get access register data (PAOS (0x5006) in unknown mode (RAW) with indexes: local\_port=0x1 swid=0x0):
+
+```
+mlxreg -d /dev/mst/mt4115_pciconf0 --reg_id 0x5006 --reg_len 0x10 --indexes "0x0.16:8=0x1,0x0.24:8=0x0" --get Address    | Data
+```
+
+```
+======================

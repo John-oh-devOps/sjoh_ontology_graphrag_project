@@ -1,0 +1,141 @@
+= 0x0 [ACTION] - RX TERMINATOR {  } - STEERING_HOPS -7
+```
+
+## Cable Utilities
+
+MFT can work against the cables that are connected to the devices on the machine, or in the InniBand fabric in the following scenarios:
+
+- Accessing the cable using the local PCI device. Supported in:
+- ConnectX-4 and newer devices
+- All the platforms
+- Accessing the cable using the IB fabric. Supported in:
+- All the devices
+- Linux and Windows since IB driver is required
+- Supported cables are all QSFP and SFP
+
+## Cable Discovery
+
+## How to Discover the Cables
+
+To discover the cables that are connected to the local devices:
+
+```
+mst cable add
+```
+
+This command will scan all the local PCI devices and try to discover cable connected to each port.
+
+To expand the discovery to include also the IB fabric, use the "--with\_ib" ag. This ag by default will scan all the ib devices from the ibstat/ibv\_devices output. To run only a specic interface and port, the interface or the port should be specied after the ag.
+
+Examples:
+
+To scan all the fabric:
+
+```
+mst cable add --with_ib
+```
+
+To scan a specic interface:
+
+```
+mst cable add --with_ib mlx4_0
+```
+
+or:
+
+```
+mst cable add --with_ib mlx4_0 1
+```
+
+## Representing the Cables in mst Status
+
+## Local Cables
+
+The name of the cable will be the same name as the mst-device/PCI-device with \_cable\_&lt;port&gt;.
+
+Examples:
+
+```
+mst cable add -I- Added 2 cable devices. mst status MST modules: … Cables: -------------------mt4115_pciconf0_cable_0 mt4115_pciconf0.1_cable_1
+```
+
+## Remote Cables
+
+When using the '--with\_ib' ag, the name of the cable devices are created the same as the Inband devices with \_cable.
+
+```
+> mst cable add --with_ib -I- Added 4 cable devices .. > mst status Cables: -------------------CA_MT4113_HCA-4_lid-0x0002 ,mlx5_0,1_cable CA_MT4115_HCA-2_lid-0x0001 ,mlx5_0,1_cable mt4115_pciconf0_cable_0 mt4115_pciconf0_cable_1
+```
+
+## Working with Cables
+
+The following are the tools that can work with cables: mstdump, mlxdump and mlxcables.
+
+The below are examples using the tools mentioned above.
+
+## mstdump
+
+```
+mstdump mt4115_pciconf0_cable_0 0x00000000 0x0002060d 0x00000004 0x00000000 0x00000008 0x00000000 0x0000000c 0x00000000 0x00000010 0x00000000 0x00000014 0x4a340000 0x00000018 0x8b7f0000 0x0000001c 0x00000000 0x00000020 0xc0210000 0x00000024 0x901aa61d 0x00000028 0x6dc9521c 0x0000002c 0xe2d12fca … … …
+```
+
+## mlxdump
+
+```
+# mlxdump -d mt4115_pciconf0_cable_0 snapshot -I- Dumping crspace... -I- crspace was dumped successfully -I- Dump file "mlxdump.udmp" was generated successfully
+```
+
+For the mlxcables example, refer to section mlxcables.
+
+## mlxcables - Cables Tool
+
+The mlxcables tool allows users to access the cables and do the following:
+
+- Query the cable and get its IDs
+- Read specic addresses in the EEPROM
+- Read a specic register by its name. Supported registers are received by the tool (depends on the cable type)
+- Dump all the cable EEPROM bytes in RAW format
+- Upgrade the FW image on the cable uC (Only on cables that support ISSU)
+
+## mlxcables Synopsis
+
+```
+[-d|--dev <DeviceName>] [-h|--help] [-v|--version] [-q|--query] [--DDM] [-r|--read] [--print_raw] [--dump] [-b|--bytes_line <bytesPerLine>] [-p|--page <pageNum>] [-o|--offset <pageOffset>] [-l|--length <length>] [-a|--address <address>] [-y|--yes] [--no] [--read_reg <Register>] [--read_all_regs] [--show_all_regs] [--customization <Customization_type>]
+```
+
+where:
+
+| -d&#124;--dev <DeviceName>   | Perform operation for specied cable   |
+|------------------------------|---------------------------------------|
+| -h&#124;--help               | Show this message and exit            |
+| -v&#124;--version            | Show the executable version and exit  |
+| -q&#124;--query              | Query cable info                      |
+| --DDM                        | Get cable DDM query                   |
+| -r&#124;--read               | Read from cable                       |
+| --print_raw                  | Print bytes in raw format             |
+| --dump                       | Dump all cable pages in RAW format    |
+
+| -b&#124;--bytes_line <bytesPerLine>   | Bytes per line in the raw print (multiples of 4, default: 4)   |
+|---------------------------------------|----------------------------------------------------------------|
+| -p&#124;--page <pageNum>              | Specic Page number to do the read/write operation              |
+| -o&#124;--oset <pageOset>             | Specic Page oset                                               |
+| -l&#124;--length <length>             | Length of the needed data in bytes to read (default: 1 Byte)   |
+| -a&#124;--address <address>           | Address (Replacement for page+oset)                            |
+| --read_reg <Register>                 | Read register from cable                                       |
+| --read_all_regs                       | Read all registers from cable                                  |
+| --show_all_regs                       | Show all registers in the cable                                |
+| --customization <customization_type>  | Show cable specic customization                                |
+
+## Notes:
+
+- For QSFP transceivers, the tool reads the address from I2C address of 0x50. For further information, please see spec SFF8636.
+- For SFP transceivers, the tool reads from I2C address 0x50 and names it page 0. When reading from I2C address 0x51 the pages will be read as page &lt;x+1&gt;, for example:
+- I2C address 0x51 page 0 will be referred in the tool as page 1.
+- I2C address 0x51 page 1 will be referred in the tool as page 2. For further information, please see spec SFF8472.
+
+## Examples:
+
+To read specic byte/s in the cable pages:
+
+```
+mlxcables -d mt4115_pciconf0_cable_0 -r -p 0 -o 165 -l 3 Page[ 0 ].Byte[ 165 ]

@@ -1,0 +1,12 @@
+ENTITY: mt4099_pci_cr0 (Hardware Component)
+TECHNICAL DEFINITION: PCI (Peripheral Component Interconnect) direct access device interface for the mt4099 chip.
+RULES: /dev/mst/mt4099_pci_cr0 -> connected_to -> mt4099_pci_cr0
+
+CONNECTIONS: None
+
+ENTITY: description (UNKNOWN_OR_LAZY_LLM)
+TECHNICAL DEFINITION: The LLM isolated this technical token but failed to generate its structured metadata fields.
+RULES: None
+
+CONNECTIONS: None
+

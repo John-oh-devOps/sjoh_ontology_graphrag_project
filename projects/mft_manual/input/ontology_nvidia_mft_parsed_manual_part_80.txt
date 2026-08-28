@@ -1,0 +1,24 @@
+= 4099 <UP,BROADCAST,MULTICAST>  mtu 1500 ether ec:0d:9a: 48 :af:2b  txqueuelen 1000 (Ethernet) RX packets 0 bytes 0 ( 0.0 B) RX errors 0 dropped 0 overruns 0 frame 0 TX packets 0 bytes 0 ( 0.0 B) TX errors 0 dropped 0 overruns 0 carrier 0 collisions 0 ...
+```
+
+3. Burn the rmware using the .mfa2 image with ethtool/devlink. Please use the .mfa2 le path relative to /lib/rmware.
+
+## ethtool command:
+
+```
+# ethtool -f < interface name> <file_name>.mfa2
+```
+
+## devlink command:
+
+```
+$ devlink dev flash <dev> file <file_name>.mfa2
+```
+
+4. Query the adapter to verify that the new rmware version has been loaded following.
+
+```
+# mst start # mst status -v MST modules: ------------MST PCI module loaded MST PCI configuration module loaded PCI devices: ------------DEVICE_TYPE             MST                           PCI RDMA            NET                       NUMA ConnectX5(rev: 0 )        /dev/mst/mt4119_pciconf0. 1 05 : 00.1 mlx5_3          net-p5p2 0 ConnectX5(rev: 0 )        /dev/mst/mt4119_pciconf0 05 : 00.0 mlx5_2          net-p5p1 0 ... # # flint -d /dev/mst/mt4119_pciconf0 q
+```
+
+Image type:            FS4FW Version: 16.25 . 1042 FW Version(Running): 16.25 . 1020 FW Release Date: 30.4 . 2019 Product Version: 16.25 . 1020 Rom Info: type=UEFI version

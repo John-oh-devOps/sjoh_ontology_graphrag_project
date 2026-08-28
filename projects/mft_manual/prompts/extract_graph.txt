@@ -1,0 +1,23 @@
+-Goal-
+Given an NVIDIA firmware manual text chunk, extract key technical entities and their relationships.
+
+-Steps-
+1. Extract entities belonging to these types: [{entity_types}]
+2. Extract relationships between those entities.
+3. Use the exact formatting shown in the example below. Do not add any introductory or concluding text.
+
+-Example-
+Text:
+The flint utility is part of Mellanox Software Tools (MST) and is used to burn firmware images.
+
+Output:
+("entity"{tuple_delimiter}flint{tuple_delimiter}UTILITY_TOOL{tuple_delimiter}A tool used to burn firmware images){record_delimiter}
+("entity"{tuple_delimiter}Mellanox Software Tools{tuple_delimiter}SOFTWARE_SUITE{tuple_delimiter}A suite of tools containing the flint utility){record_delimiter}
+("relationship"{tuple_delimiter}Mellanox Software Tools{tuple_delimiter}flint{tuple_delimiter}contains the utility{tuple_delimiter}8){record_delimiter}
+{completion_delimiter}
+
+-Task-
+Process the following text and output ONLY the formatted lines. Focus on a maximum of 4 key entities.
+
+Text:
+{input_text}

@@ -1,0 +1,25 @@
+-Goal-
+Given an NVIDIA sales transaction, client reservation, or order log text chunk, extract key transaction entities and their relationships.
+
+-Steps-
+1. Extract entities belonging to these types: [{entity_types}]
+2. Extract relationships between those entities.
+3. Use the exact formatting shown in the example below. Do not add any introductory or concluding text.
+
+-Example-
+Text:
+EnterpriseClient_03 placed reservation ORDER_CBD5CE49 to reserve 500 units of RTX 4080 SUPER.
+
+Output:
+("entity"{tuple_delimiter}EnterpriseClient_03{tuple_delimiter}CLIENT{tuple_delimiter}An enterprise customer submitting hardware pre-orders.){record_delimiter}
+("entity"{tuple_delimiter}ORDER_CBD5CE49{tuple_delimiter}ORDER{tuple_delimiter}A pre-order transaction reservation.){record_delimiter}
+("entity"{tuple_delimiter}RTX 4080 SUPER{tuple_delimiter}GRAPHICS_CARD{tuple_delimiter}NVIDIA graphics hardware SKU.){record_delimiter}
+("relationship"{tuple_delimiter}EnterpriseClient_03{tuple_delimiter}ORDER_CBD5CE49{tuple_delimiter}placed reservation{tuple_delimiter}9){record_delimiter}
+("relationship"{tuple_delimiter}ORDER_CBD5CE49{tuple_delimiter}RTX 4080 SUPER{tuple_delimiter}reserves hardware units{tuple_delimiter}9){record_delimiter}
+{completion_delimiter}
+
+-Task-
+Process the following text and output ONLY the formatted lines. Focus on key transaction entities.
+
+Text:
+{input_text}

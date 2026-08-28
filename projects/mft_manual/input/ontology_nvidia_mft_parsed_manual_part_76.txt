@@ -1,0 +1,217 @@
+= 1
+
+1. To view ash settings:
+
+# flint -d /dev/mst/mt521\_pciconf0 -ocr hw query
+
+2. To view assigned GUIDs:
+3. To change a GUID after the initial burn:
+4. To change a MAC after the initial burn:
+
+```
+# flint -d /dev/mst/mt521_pciconf0 -ocr
+```
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 -ocr -guid 0xe41d2d0300570fc0 sg
+```
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 -ocr -mac 0x0000e41d2d570fc0 sg
+```
+
+5. To change a GUID and derive MAC from it after the initial burn, run:
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 -ocr -uid 0xe41d2d0300570fc0 sg
+```
+
+## Spectrum or Switch-IB 2 Switch Systems
+
+Upon rst time ash burning, the GUIDs and VPD of the device are required to be set on the ash. The sections below demonstrate two methods of burning a new device in order to set these initial settings. Subsequent rmware updates will not change these settings.
+
+<!-- image -->
+
+- Note
+
+int for OEM is required for burning Spectrum/Switch-IB 2 for the rst time.
+
+For information regarding GUIDs, MACs and VPD, please refer to Accessing Remote InniBand Device by Direct Route MADs.
+
+## Burning the Spectrum/Switch-IB 2 Device
+
+## Method 1: Generating Firmware with Specic GUIDs and MACs and Burning it on Device
+
+In order to burn a new Spectrum/Switch-IB 2 device, follow the steps below:
+
+1. Generate the initial image with the correct GUIDs and VPD for the specic device using the mlxburn tool. The generated image occupies full ash size.
+2. Disable Write protection.
+
+```
+# mlxburn -fw FW/fw-Spectrum.mlx -c FW/MCB194A-FCA_A1.ini -
+```
+
+```
+wrimage fw-Spectrum-MCB194A- FCA_A1.bin -base_guid 0x0002c903002ef500 -base_mac 0x02c90ef500 -vpd_r_file ./vpd_r_data.bin
+```
+
+# flint -d /dev/mst/mt585\_pciconf0 -
+
+```
+override_cache_replacement hw set Flash0.WriteProtected=Disabled
+```
+
+3. Burn the entire ash.
+
+```
+# flint -d /dev/mst/mt585_pciconf0 -i ./fw-Spectrum-MCB194A-
+```
+
+FCA\_A1.bin -override\_cache\_re- placement -ignore\_dev\_data -nofs -allow\_psid\_change -y b
+
+4. Set Write protection.
+5. Enable ash quad SPI IO operations.
+
+```
+# flint -d /dev/mst/mt585_pciconf0 -override_cache_replacement hw set Flash0.WriteProtected=Top, 8 -SubSectors
+```
+
+```
+# flint -d /dev/mst/mt585_pciconf0 -override_cache_replacement hw set QuadEn=
+```
+
+```
+1
+```
+
+## Method 2: Generating a Firmware Image with Blank GUIDs, Burning and Setting GUIDs on the Device
+
+In order to burn a new Spectrum/Switch-IB 2 device, follow the steps below:
+
+1. Generate the initial image VPD for the specic device using the mlxburn tool. The generated image occupies full ash size.
+2. Disable Write protection.
+3. Burn the entire ash using the int tool.
+4. Set device manufacture GUIDs and MACs.
+
+```
+# mlxburn -fw FW/fw-Spectrum.mlx -c FW/MCB194A-FCA_A1.ini -
+```
+
+```
+wrimage fw-Spectrum-MCB194A- FCA_A1.bin -vpd_r_file ./vpd_r_data.bin
+```
+
+```
+# flint -d /dev/mst/mt585_pciconf0 -
+```
+
+```
+override_cache_replacement hw set Flash0.WriteProtected=Disabled
+```
+
+```
+# flint -d /dev/mst/mt585_pciconf0 -i ./fw-Spectrum-MCB194A-FCA_A1.bin -ocr -ignore_dev_data -nofs -allow_psid_change -y b
+```
+
+```
+# flint -d /dev/mst/mt585_pciconf0 -ocr -guid 0xe41d2d0300570fc0 -mac 0x0000e41d2d570fc0 smg
+```
+
+5. Set device GUIDs and MACs.
+6. Set Write protection on the last sector.
+7. Enable ash quad SPI IO operations.
+
+```
+# flint -d /dev/mst/mt585_pciconf0 -ocr -guid 0xe41d2d0300570fc0 -mac 0x0000e41d2d570fc0 sg
+```
+
+```
+# flint -d /dev/mst/mt585_pciconf0 -ocr hw set Flash0.WriteProtected=Top, 8 -SubSectors
+```
+
+# flint -d /dev/mst/mt585\_pciconf0 -ocr hw set QuadEn=
+
+1. To view ash settings:
+2. To view assigned GUIDs:
+3. To change a GUID after the initial burn:
+
+```
+# flint -d /dev/mst/mt53000_pciconf0 -ocr hw query
+```
+
+```
+# flint -d /dev/mst/mt53000_pciconf0 -ocr q
+```
+
+```
+1
+```
+
+```
+# flint -d /dev/mst/mt53000_pciconf0 -ocr -guid 0xe41d2d0300570fc0 sg
+```
+
+4. To change a MAC after the initial burn:
+5. To change a GUID and derive MAC from it after the initial burn, run:
+
+```
+# flint -d /dev/mst/mt53000_pciconf0 -ocr -mac 0x0000e41d2d570fc0 sg
+```
+
+```
+# flint -d /dev/mst/mt53000_pciconf0 -ocr -uid 0xe41d2d0300570fc0 sg
+```
+
+## Switch-IB Switch System
+
+Upon rst time ash burning, the GUIDs and VPD of the device are required to be set on the ash.
+
+The sections below demonstrate two methods of burning a new Switch-IB device in order to set these initial settings. Subsequent rmware updates will not change these settings.
+
+- Note
+
+int for OEM is required for burning Switch-IB for the rst time.
+
+For information regarding GUIDs, MACs and VPD, please refer to Accessing Remote InniBand Device by Direct Route MADs.
+
+## Burning the Switch-IB Device
+
+The examples below are for managed switches. For unmanaged switches, connect an MTUSB adapter (see MTUSB-1 USB to I2C Adapter) to the device and use the appropriate mst device (/dev/mst/mtusb…).
+
+## Method 1: Generating Firmware with Specic GUIDs and Burning it on the Flash
+
+In order to burn a new Switch-IB device, follow the steps below:
+
+1. Generate the initial image with the correct GUIDs and VPD for the specic device using the mlxburn tool. The generated image occupies full ash size.
+2. Disable the Write protection.
+3. Burn the entire ash.
+4. Set Write protection.
+
+```
+# mlxburn -fw FW/fw-SwitchIB.mlx -c FW/MSB7700-E_Ax.ini wrimage fw-SwitchIB-MSB7700-E_Ax.bin -base_guid 0x0002c903002ef500 -vpd_r_file ./vpd_r_data.bin
+```
+
+```
+# flint -d /dev/mst/mt583_pciconf0 -ocr hw set Flash0.WriteProtected=Disabled # flint -d /dev/mst/mt583_pciconf0 -ocr hw set Flash1.WriteProtected=Disabled
+```
+
+```
+# flint -d /dev/mst/mt583_pciconf0 -i ./ fw-SwitchIB-MSB7700-
+```
+
+```
+E_Ax.bin - ocr -ignore_dev_data -allow_psid_change -nofs -yes burn
+```
+
+```
+# flint -d /dev/mst/mt583_pciconf0 -ocr hw set
+```
+
+```
+Flash0.WriteProtected=Top, 2 -SubSectors
+```
+
+5. Enable ash quad SPI IO operations.
+
+```
+# flint -d /dev/mst/mt583_pciconf0 -ocr hw set QuadEn

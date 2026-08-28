@@ -1,0 +1,74 @@
+= 1
+```
+
+```
+# flint -d /dev/mst/mt583_pciconf0 -ocr hw query
+```
+
+2. To view assigned GUIDs:
+3. To change a GUID after the initial burn:
+
+```
+# flint -d /dev/mst/mt583_pciconf0 -ocr q
+```
+
+```
+# flint -d /dev/mst/mt52000_pciconf0 -ocr -uid 0x0002c903002ef500 sg
+```
+
+## Generating Firmware Secure and NV LifeCycle Congurations Files
+
+## Create Forbidden Versions Binary File
+
+The int "set\_forbidden\_versions" command takes as a parameter the binary le that contains the forbidden versions. To create this le easily you can use the mlxcong "xml2bin" command. The forbidden versions conguration is found in the mlxcong database.
+
+1. Run mlxcong "gen\_tlvs\_le".
+2. Choose "nv\_forbidden\_versions".
+3. Generate XML template using mlxcong "gen\_xml\_template".
+4. Set values for the parameters in the XML template.
+
+You can set up to 32 forbidden versions. mlxcong requires all the parameters in the XML template to have values, so in case you want to ll only one forbidden version you have to set the other 31 parameters to zero, you can do that by using index range as follows:
+
+<!-- image -->
+
+5. Run the xml2bin command to generate the binary le.
+
+## Create Tokens for Secure Firmware and NV LifeCycle
+
+mlxcong can be used to generate CS tokens, debug tokens and NV LifeCycle conguration les and apply it on your device.
+
+To create the tokens:
+
+1. Generate XML template that contains the necessary congurations for the token.
+
+The XML template must have only one token conguration. The current available token congurations are: debug token, challenge based debug token, customer token, challenge based customer token and MLNX ID token.
+
+The XML must also have the file\_applicable\_to conguration for all devices and an additional conguration which is device dependent:
+
+```
+1. For cables include the
+```
+
+- file\_device\_unique conguration.
+2. For other devices include the file\_mac\_addr\_list conguration.
+2. Generate a binary le that can be applied to the device using the mlxcong create\_conf command.
+
+## Updating Firmware Using ethtool/devlink and .mfa2 File
+
+In order to ash the rmware on the device using ethtool, you need to prepare a .mfa2 rmware le using the mlxarchive tool - see mlxarchive - Binary Files Compression Tool.
+
+Note that mlxarchive requires installing MFT with --oem option.
+
+## To perform rmware upgrade using ethtool/devlink, follow the steps below:
+
+<!-- image -->
+
+1. Run the mlxarchive tool to generate the .mfa2 le (the following example assumes MFA2 v1.1.1).
+2. Obtain the interface name of the adapter for which you wish to update rmware. For example, you can use ifconfig -a.
+
+```
+# mlxarchive -v 1.1 . 1 --bins-dir <source binaries directory> -out-file /lib/firmware/<file_name>.mfa2
+```
+
+```
+# ifconfig -a ... p5p1: flags

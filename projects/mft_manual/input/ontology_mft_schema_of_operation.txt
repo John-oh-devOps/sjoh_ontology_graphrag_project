@@ -1,0 +1,120 @@
+ENTITY: PC (HARDWARE_DEVICE)
+TECHNICAL DEFINITION: A Personal Computer or Server acting as the host system. This is where the Mellanox Firmware Tools (MFT) software stack resides and executes.
+RULES: 
+
+CONNECTIONS: PC -> HOSTS -> MST, PC -> HOSTS -> MLXBURN, PC -> HOSTS -> FLINT, PC -> HOSTS -> OFED, PC -> HOSTS -> WinVPI, PC -> PROVIDES_INTERFACE -> USB, PC -> PROVIDES_INTERFACE -> PCI, PC -> PROVIDES_INTERFACE -> I2C
+
+ENTITY: Mellanox_Switch (HARDWARE_DEVICE)
+TECHNICAL DEFINITION: A network switch manufactured by Mellanox, typically designed for high-performance interconnects like InfiniBand. It contains embedded firmware stored in SPI Flash.
+RULES: Contains embedded firmware stored in SPI Flash.
+
+CONNECTIONS: Mellanox_Switch -> HAS_COMPONENT -> SPI_FLASH, Mellanox_Switch -> COMMUNICATES_VIA -> InfiniBand, Mellanox_Switch -> CONNECTS_TO -> InfiniBand_Fabric, Mellanox_Switch -> IS_MANAGED_VIA_OUT_OF_BAND -> PC
+
+ENTITY: Generic_Network_Switch (HARDWARE_DEVICE)
+TECHNICAL DEFINITION: A general-purpose network switch shown in the diagram, distinct from the labeled Mellanox Switch, which also has a connection for I²C access.
+RULES: Has a connection for I²C access.
+
+CONNECTIONS: Generic_Network_Switch -> IS_MANAGED_VIA_OUT_OF_BAND -> Mellanox_USB_TO_I2C_Adapter
+
+ENTITY: Mellanox_USB_TO_I2C_Adapter (HARDWARE_DEVICE)
+TECHNICAL DEFINITION: A specialized hardware adapter that facilitates communication between a host PC (via USB) and devices using the I²C serial communication protocol. It enables out-of-band access to hardware components like switches.
+RULES: Facilitates communication between a host PC (via USB) and devices using the I²C serial communication protocol.; Enables out-of-band access to hardware components like switches.
+
+CONNECTIONS: Mellanox_USB_TO_I2C_Adapter -> CONNECTS_TO -> USB, Mellanox_USB_TO_I2C_Adapter -> FACILITATES_COMMUNICATION_BETWEEN -> Generic_Network_Switch, Mellanox_USB_TO_I2C_Adapter -> FACILITATES_COMMUNICATION_BETWEEN -> MST
+
+ENTITY: Mellanox_VPI_Adapter (HARDWARE_DEVICE)
+TECHNICAL DEFINITION: A Virtual Protocol Interconnect adapter (e.g., a Network Interface Card/HCA) from Mellanox. VPI adapters support multiple networking protocols, typically InfiniBand and Ethernet, and connect to the host PC via PCI.
+RULES: Supports multiple networking protocols, typically InfiniBand and Ethernet.; Connects to the host PC via PCI.
+
+CONNECTIONS: Mellanox_VPI_Adapter -> CONNECTS_TO -> PCI, Mellanox_VPI_Adapter -> CONNECTS_TO -> InfiniBand, Mellanox_VPI_Adapter -> CONNECTS_TO -> InfiniBand_Fabric, Mellanox_VPI_Adapter -> IS_MANAGED_VIA_IN_BAND -> MST, Mellanox_VPI_Adapter -> IS_DRIVEN_BY -> OFED, Mellanox_VPI_Adapter -> IS_DRIVEN_BY -> WinVPI, Mellanox_VPI_Adapter -> PROVIDES_ACCESS_TO_FABRIC_FOR -> OFED, Mellanox_VPI_Adapter -> PROVIDES_ACCESS_TO_FABRIC_FOR -> WinVPI
+
+ENTITY: MFT (UTILITY_TOOL)
+TECHNICAL DEFINITION: Mellanox Firmware Tools. This is the overarching suite of utilities for managing Mellanox devices. The diagram illustrates the operational environment for these tools.
+RULES: Manages Mellanox devices.
+
+CONNECTIONS: MFT -> MANAGES -> Mellanox_Switch, MFT -> MANAGES -> Mellanox_VPI_Adapter
+
+ENTITY: MST (UTILITY_TOOL)
+TECHNICAL DEFINITION: Mellanox Software Tools. A foundational software layer or suite that provides low-level access to Mellanox hardware devices, acting as an API layer for higher-level applications like firmware burners.
+RULES: Provides low-level access to Mellanox hardware devices.; Acts as an API layer for higher-level applications like firmware burners.
+
+CONNECTIONS: MST -> CONTAINS -> OFED, MST -> CONTAINS -> WinVPI, MST -> PROVIDES_LOW_LEVEL_ACCESS_FOR -> MLXBURN, MST -> INTERACTS_WITH -> Mellanox_USB_TO_I2C_Adapter, MST -> INTERACTS_WITH -> Mellanox_VPI_Adapter
+
+ENTITY: OFED (UTILITY_TOOL)
+TECHNICAL DEFINITION: OpenFabrics Enterprise Distribution. A comprehensive software stack for Linux, providing drivers and user-space libraries for InfiniBand and Remote Direct Memory Access (RDMA) technologies. It's part of the MST suite.
+RULES: Operates on Linux.; Provides drivers and user-space libraries for InfiniBand and Remote Direct Memory Access (RDMA) technologies.; Is part of the MST suite.
+
+CONNECTIONS: OFED -> IS_PART_OF -> MST, OFED -> DRIVES -> Mellanox_VPI_Adapter
+
+ENTITY: WinVPI (UTILITY_TOOL)
+TECHNICAL DEFINITION: Windows Virtual Protocol Interconnect. The Windows equivalent of OFED, providing drivers and libraries for Mellanox VPI adapters and InfiniBand/RDMA functionality on Windows operating systems. It's part of the MST suite.
+RULES: Operates on Windows operating systems.; Provides drivers and libraries for Mellanox VPI adapters and InfiniBand/RDMA functionality.; Is part of the MST suite.
+
+CONNECTIONS: WinVPI -> IS_PART_OF -> MST, WinVPI -> DRIVES -> Mellanox_VPI_Adapter
+
+ENTITY: MLXBURN (UTILITY_TOOL)
+TECHNICAL DEFINITION: A Mellanox utility specifically designed for 'burning' or flashing firmware onto Mellanox devices.
+RULES: Designed for burning or flashing firmware onto Mellanox devices.
+
+CONNECTIONS: MLXBURN -> CONTAINS -> FLINT, MLXBURN -> UTILIZES -> MST
+
+ENTITY: FLINT (UTILITY_TOOL)
+TECHNICAL DEFINITION: Firmware Update LINux Tool (or similar Mellanox-specific firmware utility). It is a core component often embedded within `MLXBURN` for performing firmware update operations.
+RULES: Is a core component often embedded within MLXBURN.; Performs firmware update operations.
+
+CONNECTIONS: FLINT -> IS_PART_OF -> MLXBURN, FLINT -> PERFORMS_OPERATIONS_VIA -> MST
+
+ENTITY: I2C (OPERATIONAL_STATE)
+TECHNICAL DEFINITION: Inter-Integrated Circuit. A serial communication protocol commonly used for short-distance, low-speed communication between integrated circuits, often for configuration and diagnostics.
+RULES: Used for short-distance, low-speed communication.; Used between integrated circuits.; Often for configuration and diagnostics.
+
+CONNECTIONS: 
+
+ENTITY: SPI_FLASH (FIRMWARE_COMPONENT)
+TECHNICAL DEFINITION: Serial Peripheral Interface Flash. A type of non-volatile memory used to store firmware images on embedded devices like switches and adapters. Accessed via the SPI protocol.
+RULES: Non-volatile memory.; Used to store firmware images.; Accessed via the SPI protocol.
+
+CONNECTIONS: 
+
+ENTITY: USB (OPERATIONAL_STATE)
+TECHNICAL DEFINITION: Universal Serial Bus. A standard interface for connecting peripheral devices to a computer.
+RULES: Standard interface for connecting peripheral devices to a computer.
+
+CONNECTIONS: 
+
+ENTITY: PCI (OPERATIONAL_STATE)
+TECHNICAL DEFINITION: Peripheral Component Interconnect. A high-speed expansion bus used to connect hardware devices directly to a computer's motherboard.
+RULES: High-speed expansion bus.; Used to connect hardware devices directly to a computer's motherboard.
+
+CONNECTIONS: 
+
+ENTITY: InfiniBand (OPERATIONAL_STATE)
+TECHNICAL DEFINITION: InfiniBand (IB). A high-throughput, low-latency communication technology used in high-performance computing, data centers, and embedded systems.
+RULES: High-throughput, low-latency communication technology.; Used in high-performance computing, data centers, and embedded systems.
+
+CONNECTIONS: 
+
+ENTITY: InfiniBand_Fabric (OPERATIONAL_STATE)
+TECHNICAL DEFINITION: A conceptual representation of an InfiniBand network topology, comprising multiple interconnected InfiniBand devices (switches, adapters).
+RULES: Comprises multiple interconnected InfiniBand devices (switches, adapters).
+
+CONNECTIONS: InfiniBand_Fabric -> INTERCONNECTS -> Mellanox_Switch, InfiniBand_Fabric -> INTERCONNECTS -> Mellanox_VPI_Adapter
+
+ENTITY: Out_of_Band_Communication (OPERATIONAL_STATE)
+TECHNICAL DEFINITION: A communication method where the management or control data uses a separate channel or path from the primary data plane. Often used for initial setup, firmware recovery, or direct hardware access.
+RULES: Management or control data uses a separate channel or path from the primary data plane.; Used for initial setup, firmware recovery, or direct hardware access.
+
+CONNECTIONS: Out_of_Band_Communication -> IS_ENABLED_BY -> Mellanox_USB_TO_I2C_Adapter, Out_of_Band_Communication -> IS_ENABLED_BY -> I2C
+
+ENTITY: In_Band_Communication (OPERATIONAL_STATE)
+TECHNICAL DEFINITION: A communication method where management or control data is transmitted over the same channel or path as the primary data plane.
+RULES: Management or control data is transmitted over the same channel or path as the primary data plane.; Not supported by Mellanox Ethernet Adapters.
+
+CONNECTIONS: In_Band_Communication -> IS_ENABLED_BY -> Mellanox_VPI_Adapter
+
+ENTITY: Mellanox_Ethernet_Adapter (HARDWARE_DEVICE)
+TECHNICAL DEFINITION: A Mellanox network adapter designed for Ethernet protocols. It has specific limitations regarding in-band communication capabilities, requiring different management schemes.
+RULES: In-Band capabilities are not supported by Mellanox Ethernet Adapters.; Requires different management schemes, likely relying more on out-of-band methods or standard Ethernet-based management protocols.
+
+CONNECTIONS: Mellanox_Ethernet_Adapter -> DOES_NOT_SUPPORT -> In_Band_Communication
+

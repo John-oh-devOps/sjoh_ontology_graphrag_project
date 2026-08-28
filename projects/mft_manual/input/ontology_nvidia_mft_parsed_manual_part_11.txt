@@ -1,0 +1,15 @@
+= 8 Device # 1 : ----------Device type:    ConnectX4 PCI device:     /dev/mst/mt4115_pciconf0
+```
+
+```
+Configurations:     Next Boot      New SRIOV_EN 0 1 NUM_OF_VFS 0 8 Apply new Configuration? ? (y/n) [n] : y Applying... Done! -I- Please reboot machine to load new configurations.
+```
+
+## Using mlxcong to Set Preboot Settings
+
+For a full description of the preboot congurable parameters refer to Supported Congurations and their Parameters under "Preboot Settings".
+
+Example: Enable boot option ROM on port 1, set boot retries to 3 and set the boot protocol to PXE (on ConnectX-3 Pro cards only).
+
+```
+# mlxconfig -d /dev/mst/mt4103_pciconf0 set BOOT_OPTION_ROM_EN_P1

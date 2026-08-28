@@ -1,0 +1,49 @@
+= 24 Device type: ConnectX3 PCI device: /dev/mst/mt4099_pciconf0 Configurations:      Next Boot       New NUM_OF_VFS 16 24 WOL_MAGIC_EN_P2     False( 0 )        True( 1 ) Apply new Configuration?(y/n) [n]: y Applying... Done! -I- Please reboot the system to load new configurations.
+```
+
+## Resetting Device Conguration to Default
+
+To reset the device conguration to default, use the following command line:
+
+```
+# mlxconfig -d <device> reset
+```
+
+## Example:
+
+```
+# mlxconfig -d /dev/mst/mt4099_pciconf0 reset Reset configuration for device /dev/mst/mt4099_pciconf0? ? (y/n) [n] : y Applying... Done! -I- Please power-cycle device to load new configurations. >mlxconfig -d /dev/mst/mt4099_pciconf0 query
+```
+
+```
+Device 1 : ----------Device type: ConnectX3 PCI Device: /dev/mst/mt4099_pciconf0 Configurations:         Next Boot SRIOV_EN              True( 1 ) NUM_OF_VFS 8 WOL_MAGIC_EN_P1       False( 0 ) WOL_MAGIC_EN_P2       False( 0 )
+```
+
+## Using mlxcong
+
+## Using mlxconifg with PCI Device in Bus Device Function (BDF) Format
+
+In order to access device in BDF format via conguration cycles, use "pciconf-" as prex to the device.
+
+Example:
+
+```
+# mlxconfig -d 0000 : 86 : 00.0 q Device # 1 : ----------Device type:    ConnectX5 Name:           MCX556A-ECA_Ax Description:    ConnectX5 VPI adapter card; EDR IB (100Gb/s) and 100GbE; dual-port QSFP28; PCIe3. 0 x16; tall bracket; ROHS R6 Device: 0000 : 86 : 00.0 Configurations:                              Next Boot MEMIC_BAR_SIZE 0 MEMIC_SIZE_LIMIT                    _256KB( 1 )
+```
+
+```
+HOST_CHAINING_MODE                  DISABLED( 0 ) HOST_CHAINING_CACHE_DISABLE         False( 0 ) HOST_CHAINING_DESCRIPTORS           Array[ 0 .. 7 ] HOST_CHAINING_TOTAL_BUFFER_SIZE     Array[ 0 .. 7 ] FLEX_PARSER_PROFILE_ENABLE 0 FLEX_IPV4_OVER_VXLAN_PORT 0 ROCE_NEXT_PROTOCOL 254 ESWITCH_HAIRPIN_DESCRIPTORS         Array[ 0 .. 7 ] ESWITCH_HAIRPIN_TOT_BUFFER_SIZE     Array[ 0 .. 7 ] PF_BAR2_SIZE 0 NON_PREFETCHABLE_PF_BAR             False( 0 ) VF_VPD_ENABLE                       False( 0 ) STRICT_VF_MSIX_NUM                  False( 0 ) VF_NODNIC_ENABLE                    False( 0 ) NUM_OF_VFS 0 PARTIAL_WRITE_CACHE_MODE            DEVICE_DEFAULT( 0 ) PF_BAR2_ENABLE                      False( 0 ) SRIOV_EN                            False( 0 ) PF_LOG_BAR_SIZE 5 .............
+```
+
+## Using mlxcong to Set IB/ETH Parameters
+
+In order to set IB/ETH parameters through mlxcong, use the following command line:
+
+```
+# mlxconfig -d <device> set [LINK_TYPE_P1=<link_type>] [LINK_TYPE_P2=<link_type>]
+```
+
+Example: Conguring both ports as InniBand:
+
+```
+# mlxconfig -d /dev/mst/mt4119_pciconf0 set LINK_TYPE_P1

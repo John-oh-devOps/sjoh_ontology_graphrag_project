@@ -1,0 +1,189 @@
+= 0x02
+```
+
+## Troubleshooting
+
+You may be able to easily resolve the issues described in this section. If a problem persists and you are unable to resolve it yourself please contact your NVIDIA representative or Support.
+
+## General Related Issues
+
+| Issue                                                                                                                                        | Cause                                                                                                                                                                                     | Solution                                                                                                          |
+|----------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
+| Adapter is no longer identied by the operating system after rmware upgrade                                                                   | Happens due to burning the wrong rmware on the adapter, rmware corruption or adapter's hardware failure.                                                                                  | Power cycle the server. If the issue persists, extract the adapter and contact Support                            |
+| Server is booting in loop/not completing boot after performing adapter rmware upgrade                                                        | Happens due to burning the wrong rmware on the adapter, rmware corruption or adapter's hardware failure.                                                                                  | Extract the adapter and contact Support                                                                           |
+| Some of the 5th generation (Group II) devices are represented with only one mst device (dev/mst/mt4113_pciconfx) in the output of mst status | For 5th generation (Group II) devices, there is only one method available for accessing the hardware. For example, Connect- IB device is represented bydev/mst/mt4113_pciconfx mst device | When querying a 5th generation (Group II) device, use the conf mst device (for example: dev/mst/mt4113_pci confx) |
+| Enabling hardware access after conguring new secure host key, fails                                                                          | The new conguration of the secure host key was not loaded by the driver                                                                                                                   | Restart the driver before enabling the hardware access again                                                      |
+| MFT tools fail on PCI device with the following errors: Operation not permitted Failed to identify device Failed to detect device ID         | Tools PCI semaphore might be locked due to unexpected process shutdown.                                                                                                                   | Run the following command: # mcra -c <mst_pci_device> *Supported on MFT- 4.4.0 and newer versions.                |
+
+| Issue                                               | Cause   | Solution   |
+|-----------------------------------------------------|---------|------------|
+| Unknown device No such device Failed to open device |         |            |
+
+## mlxcong Related Issues
+
+| Issue                                                                                                                    | Cause                                                                                                              | Solution                                                                                                    |
+|--------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
+| Server not booting after enabling SRIOV with high number of VFs                                                          | Setting number of VFs larger than what the Hardware and Software can support may cause the system to cease working | To solve this issue: 1. Disable SRIOV in bios 2. Reboot server 3. Change num of VFs 4. Enable SRIOV in bios |
+| When Querying for current conguration on ConnectX-3/ ConnectX- 3Pro, some of the parameters are shown as 'N/A'           | The current rmware on the device does not support showing the device's default conguration                         | Update to the latest rmware                                                                                 |
+| After resetting conguration using the tool on 5th generation (Group II) devices, the conguration's value does not change | Firmware loads the default conguration only upon reboot                                                            | Reboot the server                                                                                           |
+
+## Installation Related Issues
+
+| Issue                                                                                                                            | Cause                | Solution                                                                                                                                                                           |
+|----------------------------------------------------------------------------------------------------------------------------------|----------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Unable to install the tool package on ESXi platform and the following message is printed on the screen: Got no data from process | Insucient privileges | 1. Copy the tool's package to /tmp/vmware and continue with the installation. If the issue persists, reboot the ESX server and try again 2. Use full le path of the tool's package |
+
+| Issue                                                                                                                                               | Cause                                                         | Solution                                                                       |
+|-----------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|--------------------------------------------------------------------------------|
+|                                                                                                                                                     |                                                               | Note : an additional reboot will be required after completing the installation |
+| Unable to install kernel- mft in Linux due to compilation error that contains the following message: 'error: conicting types for 'compat_sigset_t'' | CONFIG_COMPAT might not be enabled in the kernel conguration. | Set the CONFIG_COMPAT to 'y' in the kernel .cong le, and rebuild the kernel.   |
+
+## Firmware Burning Related Issues
+
+| Issue                                                                                                                                                                                                                                                                          | Cause                                  | Solution                                        |
+|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------|-------------------------------------------------|
+| The following message is printed on screen when performing rmware update: An update is needed for the ash layout. The operation is not failsafe and terminating the process is not allowed.                                                                                    | A ash alignment operation is required. | Approve the alignment, avoid process interrupt. |
+| Firmware update fails with the following message: -E- Burning FS4 image failed: Bad parameter Note: This is a rare scenario.                                                                                                                                                   | Firmware compatibility issue.          | Re-run the burn command with --no_fw_ctrl ag.   |
+| The following message is printed on screen when performing rmware update: Shifting between dierent image partition sizes requires current image to be re-programmed on the ash. Once the operation is done, reload FW and run the command again Note: This is a rare scenario. | Firmware compatibility issue.          | Re-load rmware and re- run the burn command.    |
+
+| Issue                                                                                                                                                                                                                                 | Cause                                                                                                                                                                                                                                                           | Solution                                                                                                                                              |
+|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| The following message is printed on screen when trying to query/burn a Connect-IB device: -E- Cannot open Device: /dev/mst/mt4113_pciconf0. B14 Operation not permitted MFE_CMDIF_GO_BIT_BUSY                                         | Using an outdated rmware version with the Connect-IB adapter.                                                                                                                                                                                                   | 1. Unload MLNX_OFED driver: /etc/init.d/openibd stop. 2. Add '-ocr' option to the 'int' command. For example: int -d /dev/mst/mt4113_pciconf 0 -ocr q |
+| The following message is reported on screen when trying to remove the expansion ROM using the 'drom' option: -E- Remove ROM failed: The device FW contains common FW/ROM Product Version - The ROM cannot be removed separately.B9    | Updating only the EXP_ROM (FlexBoot) for recent rmware images which requires adding the 'allow_rom_change' option.                                                                                                                                              | Allow '-allow_rom_change' option to the 'int' command. For example: int -d <mst_device> - allow_rom_change drom                                       |
+| Burning command fails and the following message is printed on screen: -E- Can not open 06:00.0: Can not obtain Flash semaphore (63). You can run "int -clear_semaphore - d <device>" to force semaphore unlock. See help for details. | Semaphore can be locked for any of the following reasons: Another process is burning the rmware at the same time Failure in the rmware boot Burning process was force- fully killed In a Multi-Host environment, another Host is cur- rently burning the rmware | If no other process is taking place at the same time run the following command: int -d <device> -- clear_semaphore OR Reboot the machine.             |
+| Burning tool fails with the following message:                                                                                                                                                                                        | The binary version is incompatible with the burning tool.                                                                                                                                                                                                       | Update MFT to the latest package.                                                                                                                     |
+
+| Issue                                                                                                                                                                                                                                                                                    | Cause                                                                                                                                     | Solution                                                                                                                                                   |
+|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -E- Unsupported binary version (2.0) please update to latest MFT package.                                                                                                                                                                                                                |                                                                                                                                           |                                                                                                                                                            |
+| mlxburn tool fails to generate a rmware image and displays the following message: -E- Unsupported MLX le version (2.0) please update to latest MFT package.                                                                                                                              | The MLX le version is incompatible with the image generation tool (mlxburn).                                                              | Update MFT to the latest package.                                                                                                                          |
+| mlxburn tool fails to generate a rmware image and displays the following message -E- Perl Error: Image generation tool uses mic (tool) version 1.5.0 that is not supported for creating a bin le for this FW version. FW requires mic version 2.0.0 or above. Please update MFT package. | The MLX le version is incompatible with the image generation tool (mlxburn).                                                              | Update MFT to the latest package.                                                                                                                          |
+| Burning tool fails with an error mentioning Firmware time stamping e.g -E- Burning FS3 image failed: Stamped FW version missmatch: 12.16.0212 diers from 12.16.0230                                                                                                                      | The device was set with a timestamp for a dierent rmware version than the one being burnt or the image is stamped with an older timestamp | Either set a newer timestamp on the image than there is on the device, or reset the timestamp completely. int -d <device> ts reset int -i <image> ts reset |
+| Burning the image on Controlled FW (default update method: fw_ctrl in 'int -d <device> query full' output), fails with: -E- Burning FS3 image failed: The Digest in the signature is wrong.                                                                                              | The image was changed without calculating the new digest on it with 'int -i <img.bin> sign'.                                              | Run 'int -i <img.bin> sign', and retry.                                                                                                                    |
+
+## Secure Firmware Related Issues
+
+| Issue                                                         | Cause                                                            | Solution   |
+|---------------------------------------------------------------|------------------------------------------------------------------|------------|
+| Changing device setting such as ROM/ GUIDS using the relevant | Secure Firmware does not allow changes to the device data unless | N/A        |
+
+| Issue                                                                                                                                                                                   | Cause                                                                          | Solution                                                           |
+|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|--------------------------------------------------------------------|
+| int commands result in failure with the following error: -E- <Operation> failed: Unsupported operation under Secure FW                                                                  | burning new Secure Firmware image.                                             |                                                                    |
+| Burning tool fails with the following error: -E- Burning FS3 image failed: The component is not signed.                                                                                 | The image is not signed with an RSA authentication.                            | Contact Support to receive a signed rmware image.                  |
+| Burning tool fails with the following error: -E- Burning FS3 image failed: Rejected authentication.                                                                                     | The image authentication is rejected.                                          | Contact Support to receive a signed rmware image.                  |
+| Burning tool fails with the following error: -E- Burning FS3 image failed: Component is not applicable.                                                                                 | The image does not match the device (Wrong ID).                                | Contact Support to receive the rmware image for the device.        |
+| Burning tool fails with the following error: -E- Burning FS3 image failed: The FW image is not secured.                                                                                 | The image is not secured and is not accepted by the device.                    | Contact Support to receive a signed rmware image.                  |
+| Burning tool fails with the following error: -E- Burning FS3 image failed: There is no Debug Token installed.                                                                           | The debug rmware was burnt before the debug token was installed on the device. | Install the debug token using mlxcong and then re-burn the rmware. |
+| Burning rmware on a secure device fails with one of the following messages: -E- Burning FS3 image failed: Rejected authentication The FW image is not secured The key is not applicable | The image was not secured in a the proper way.                                 | Ask for a secure image with the right keys that match the device.  |
+| Secure Firmware fails when using int brom and drom commands.                                                                                                                            | int brom and drom commands are not supported.                                  | N/A                                                                |
+
+| Issue                                                                                                                                                                                                               | Cause                                                             | Solution                                                                                                          |
+|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
+| mlxdump and wqdump debug utilities do not work in Secure Firmware                                                                                                                                                   | A customer support token was not applied.                         | N/A                                                                                                               |
+| When the CR space is in read only mode, the tracers may demonstrate an unexpected behavior.                                                                                                                         | A writing permission is required for them to work properly.       | N/A                                                                                                               |
+| Applying token on the device fails with one of the following messages: Component is not applicable The manufacturing base MAC was not listed Mismatch FW version Mismatch user timestamp Rejected forbidden version | The token was not generated or signed in the proper way.          | Refer to the section Create Tokens for Secure Firmware and NV LifeCycle to learn how to generate and sign tokens. |
+| Burning the rmware using the '--use_dev_rom'ag has no eect and the ROM is replaced with the one on the image.                                                                                                       | Controlled rmware does not support changing boot image component. | Use '--no_fw_ctrl'.                                                                                               |
+
+## Appendixes
+
+- Assigning PSID
+- Remote Access to NVIDIA Devices
+- Booting HCA Device in Livesh Mode
+- Burning a New Device
+- Generating Firmware Secure and NV LifeCycle Congurations Files
+- Updating Firmware Using ethtool/devlink and .mfa2 File
+
+## Assigning PSID
+
+In some cases, OEMs or board manufacturers may wish to use a specic FW conguration not supplied by NVIDIA. After setting the new FW parameters in an INI le, the user should assign a unique PSID (Parameter Set ID) to this new conguration. The PSID is kept as part of the FW image on the device NVMEM. The rmware burning tools use this eld to retain FW settings while updating FW versions.
+
+This appendix explains how to assign a new PSID for a user customized FW, and how to indicate to the burning tools that a new PSID exists.
+
+<!-- image -->
+
+## Note
+
+Please change FW parameters with caution. A faulty setting of FW parameters may result in undefined behavior of the burnt device.
+
+## PSID Field Structure
+
+The PSID eld is a 16-ascii (byte) character string. If the assigned PSID length is less then 16 characters, the remaining characters are lled with binary 0s by the burning tool.
+
+The table below provides the format of a PSID.
+
+| Vendor Symbol   | Board Type Symbol   | Board Version Symbol   | Parameter Set Number   | Reserved                      |
+|-----------------|---------------------|------------------------|------------------------|-------------------------------|
+| 3 characters    | 3 characters        | 3 characters           | 4 characters           | 3 characters (lled with '\0') |
+
+Example:
+
+A PSID for NVIDIA MHXL-CF128-T HCA board is MT\_0030000001, where:
+
+MT\_ Vendor symbol
+
+003 MHXL-CF128-T board symbol
+
+000 Board version symbol
+
+## Assigning PSID and Integrating Flow
+
+To assign and integrate the new PSID to produce the new FW:
+
+1. Write the new FW conguration le (in .INI format).
+2. Assign it with a PSID in the format described above. Use your own vendor symbol to ensure PSID uniqueness. If you do not know your vendor symbol, please contact your local NVIDIA FAE.
+3. Set the PSID parameter in the new FW conguration le.
+
+## Remote Access to NVIDIA Devices
+
+## Burning a Switch In-band Device Using mlxburn
+
+In order to update MT52000 Switch-IB device with a specic GUID (for example, 0xe41d2d03001094b0) using In-Band, the following steps are recommended:
+
+<!-- image -->
+
+## Note
+
+For Linux device names should be listed with the /dev/mst prex. For Windows, no prex is required.
+
+1. Make sure all subnet ports are in the active state. One way to check this is to run opensm, the Subnet Manager.
+2. Make sure the local ports are active by running 'ibv\_devinfo'.
+
+```
+[root @mymach ]> /etc/init.d/opensmd start opensm start [ OK ]
+```
+
+3. Obtain the device LID. There are two ways to obtain it:
+1. Using the 'mst ib add' command:
+
+The 'mst ib add'runs the ibdiagnet/ibnetdiscover tool to discover the InniBand fabric and then lists the discovered IB nodes as an mst device. These devices can be used for access by other MFT tools.
+
+```
+[root @mymach ]> mst ib add -I- Discovering the fabric - Running: /opt/bin/ibdiagnet -skip all -I- Added 3 in-band devices
+```
+
+2. To list the discovered mst inband devices run 'mst status'.
+3. Using the ibnetdiscover tool, run:
+
+```
+devices[root @mymach ]> mst status MST modules: ------------MST PCI module loaded MST PCI configuration module loaded ... Inband devices: -------------------/dev/mst/CA_MT4103_sw005_HCA-1_lid-0x0001 /dev/mst/CA_MT4115_sw005_HCA-2_lid-0x0002 /dev/mst/SW_MT52000_lid-0x0010 [root @mymach ]>
+```
+
+```
+ibnetdiscover | grep e41d2d03001094b0 | grep -w Switch Switch 36 "S-e41d2d03001094b0"
+```
+
+```
+# "SwitchIB Mellanox Technologies" enhanced port 0 lid 16 lmc 0
+```
+
+## Note
+
+The resulting LID is given as a decimal number.
+
+4. Run mlxburn with the LID retrieved in Step 3 above to perform the In-Band burning operation.
+
+Burn the Switch-INB device:
+
+```
+# mlxburn -d lid0x0010 -fw ./fw-SwitchIB.mlx -I- Querying device ... -I- Using auto detected configuration file: ./MSB7700-E_Ax.ini (PSID

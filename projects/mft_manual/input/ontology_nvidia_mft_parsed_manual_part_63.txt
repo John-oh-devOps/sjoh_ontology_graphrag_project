@@ -1,0 +1,12 @@
+ENTITY: mt4115_pciconf0_cable_0 (Hardware Component)
+TECHNICAL DEFINITION: Identifies a specific PCIE cable by its configuration space identifier, `pciconf0`. This component is part of an infrastructure that manages PCI Express (PCIe) connections.
+RULES: Controls data flow for PCIe cables through settings in the Configuration Space (pciconfX).; Facilitates communication and configuration between host CPU buses and peripheral devices through PCIe slots.
+
+CONNECTIONS: mt4115_pciconf0_cable_0 -> Controls -> PCIe slot, mt4115_pciconf0_cable_0 -> Facilitates communication with -> Peripheral devices through PCIe slots
+
+ENTITY: mellanox_mfsl2030e (Hardware Component)
+TECHNICAL DEFINITION: Describes a Mellanox MFS-L2030E (Mellanox FC HCA) hardware component, used for connecting servers and storage systems in high-performance computing environments.
+RULES: Acts as an interface between server CPUs and Fast Data Interconnects such as FIBRECHANNEL to enable efficient data transfer.
+
+CONNECTIONS: mellanox_mfsl2030e -> Interfaces with -> Fiber Channel interconnect
+

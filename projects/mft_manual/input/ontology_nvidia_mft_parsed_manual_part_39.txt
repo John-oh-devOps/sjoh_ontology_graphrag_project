@@ -1,0 +1,6 @@
+ENTITY: PAOS (Hardware Component)
+TECHNICAL DEFINITION: Queries a single access register for hardware operation details
+RULES: Access requires correct hardware initialization
+
+CONNECTIONS: hardware_bus_interface -> connects_to -> access_registers
+

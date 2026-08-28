@@ -1,0 +1,55 @@
+= 1
+```
+
+## Method 2: Generating Firmware Image with Blank GUIDs, Burning and Setting GUIDs on the Flash
+
+In order to burn a new Switch-IB device, follow the steps below:
+
+1. Generate the initial image VPD for the specic device using the mlxburn tool. The generated image occupies full ash size.
+2. Disable the Write protection.
+3. Burn the entire ash.
+
+```
+# mlxburn -fw FW/fw-SwitchIB.mlx -c FW/MSB7700-E_Ax.ini -
+```
+
+```
+wrimage fw-SwitchIB-MSB7700-E_Ax.bin -vpd_r_file ./vpd_r_data.bin
+```
+
+```
+# flint -d /dev/mst/mt583_pciconf0 -ocr hw set Flash0.WritePro-tected=Disabled # flint -d /dev/mst/mt583_pciconf0 -ocr hw set Flash1.WritePro-tected=Disabled
+```
+
+```
+# flint -d /dev/mst/mt583_pciconf0 -i ./ fw-SwitchIB-MSB7700-
+```
+
+```
+E_Ax.bin - ocr -ignore_dev_data -allow_psid_change -nofs -yes burn
+```
+
+4. Set device manufacture GUIDs.
+5. Set device GUIDs.
+6. Set Write protection.
+7. Enable ash quad SPI IO operations.
+1. To view ash settings:
+
+```
+# flint -d /dev/mst/mt583_pciconf0 -ocr -uid 0x0002c903002ef500 smg
+```
+
+```
+# flint -d /dev/mst/mt583_pciconf0 -ocr -uid 0x0002c903002ef500 sg
+```
+
+```
+# flint -d /dev/mst/mt583_pciconf0 -ocr hw set # flint -d /dev/mst/mt583_pciconf0 -ocr hw set
+```
+
+```
+Flash0.WriteProtected=Top, 2 -SubSectors Flash1.WriteProtected=Top, 1 -SubSectors
+```
+
+```
+# flint -d /dev/mst/mt583_pciconf0 -ocr hw set QuadEn

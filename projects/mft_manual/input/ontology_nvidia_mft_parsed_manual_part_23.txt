@@ -1,0 +1,1789 @@
+= 1) |
+
+| -- num_of_downstream_ devices <num_of_downstrea m_devices>   | the number of cables/transceivers to burn. They are burnt sequentially.                                                                                                                                                       |
+|--------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| --linkx_auto_update                                          | Use thisag to burn all supported cables/transceivers connected to the switch.                                                                                                                                                 |
+| --download_transfer                                          | Use thisag to perform download and transfer of all cable data for cables. Download and transfer are not performed by default. Thisag is only relevant for cable components.                                                   |
+| --activate                                                   | Use thisag to apply the activation of the new rmware in the updated devices. Activation is not performed by default.                                                                                                          |
+| --activate_delay_sec <timeout in seconds>                    | Use thisag to activate all cable devices connected to host with delay, acceptable values are between 0 and 255 (default - 1, immediately). Important: 'activate'ag must be set. Thisag is relevant only for cable components. |
+| --i <image>                                                  | 'i' indicates 'binary Image' followed by the path and le name of the bin le to download into the cable/transceiver.                                                                                                           |
+| -- downstream_device_i ds <list of ports>                    | Use thisag to specify the LNKX ports to perform query. List must be only comma-separated numbers, without spaces                                                                                                              |
+
+## Commands:
+
+| b[urn]   | Burn ash                                |
+|----------|-----------------------------------------|
+| q[uery]  | Query misc. ash/rmware characteristics. |
+
+## Updating the Firmware
+
+Burning a rmware cable transceiver connected to the host (NIC or switch) is done using the "int" tool. To do so, the user should use the "-linkx" ag.
+
+Firmware can be burnt in follow one of the methods:
+
+## Burn with Auto-update:
+
+1. Transfer the data from the host.
+
+```
+# flint -d <device> --linkx --linkx_auto_update --download_transfer -i <image> b
+```
+
+## Example:
+
+```
+# flint -d lid2 --linkx --linkx_auto_update --download_transfer -i image.bin b
+```
+
+2. Activate the rmware.
+
+```
+# flint -d <device> --linkx --linkx_auto_update --activate b
+```
+
+## Note
+
+The int "--activate" ag behavior is changed to include a minimal delay of 1 second to avoid disconnections if the connected port is being activated. To use the "legacy" activation ow, use the "--activate\_delay\_sec 0" command.
+
+## Example:
+
+```
+# flint -d lid2 --linkx --linkx_auto_update --activate b
+```
+
+## Activate with delay Example:
+
+```
+# flint -d lid2 --linkx --linkx_auto_update --activate --activate_delay_sec 10 b
+```
+
+## Transfer and Activate Example:
+
+```
+# flint -d lid2 --linkx --linkx_auto_update --download_transfer --activate -i image.bin b
+```
+
+<!-- image -->
+
+## Warning
+
+Burning all cables in an unmanaged switch in one operation is risky. If the cables do not link up after the update, you lose connection to the switch - permanently.
+
+Burn half of the cables, check that they come up after burning, then burn the other half.
+
+## Burning multiple cables in the switch using the 'Range':
+
+1. Transfer the data from the host.
+2. Activate the rmware.
+
+```
+# flint -d <device> --linkx --downstream_device_id_start_index <index> --num_of_downstream_devices <number> --download_transfer -i <image> b
+```
+
+```
+# flint -d <device> --linkx --downstream_device_id_start_index <index> --num_of_downstream_devices <number> --activate b
+```
+
+## Example of Download Transfer with Activation, range indices is 10 to 16:
+
+```
+# flint -d lid2 --linkx --downstream_device_id_start_index 10 --num_of_downstream_devices 6 download_transfer --activate -i image.bin b
+```
+
+This will update 6 AOCs/Transceivers starting from port 10, i.e. all ports in the range 10…15.
+
+## Note
+
+You cannot 'overburn' the same rmware version into a transceiver/AOC as the one already installed. This is to prevent wasting time re-burning transceivers in a large cluster. If you try to burn the existing FW version, the command responds:
+
+Cable burn failed, error is LinkX downstream transfer failed for device index i
+
+## Example of successful update of 1 AOC:
+
+```
+-I- Downloading FW ... FSMST_INITIALIZE -   OK Writing COMPID_LINKX component -   OK FSMST_LOCKED -   OK
+```
+
+```
+FSMST_DOWNSTREAM_DEVICE_TRANSFER -   OK
+```
+
+```
+FSMST_LOCKED -   OK Please wait while activating the transceiver(s) FW ... FSMST_ACTIVATE -   OK..] -I- Cable burn finished successfully.
+```
+
+<!-- image -->
+
+## Note
+
+Downloading and burning takes approx. 1½ minute + activation ½ minute for one cable. The time for multiple cables depends on which ports they are plugged into.
+
+## Cable Burn Command Running CMIS Firmware Upgrade Flow for Supported Cables
+
+The int tool is able to burn rmware packages on CMIS compliant cables that support the CDB rmware update procedure.
+
+```
+# flint --device <mst cable device> [--image <image>] [flags] burn
+```
+
+Where:
+
+Where:
+
+| -- module_password     | Optional, module password to enable locked operations.                                                                        |
+|------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| -- module_vendor_d ata | Optional, path to vendor data le in case it is not a part of the rmware image le.                                             |
+| --activate             | Optional, run and commit the burned image. Use without the '--image"ag to try to perform run and commit commands if possible. |
+
+## Querying Firmware Version from an Image
+
+Querying a cable image for rmware version is done using the "int" tool.
+
+```
+# flint -i <fw file> q
+```
+
+## Querying Vendor Specic Firmware Information from a NVIDIA AOC / Transceiver
+
+Querying a rmware cable transceiver is done using the "int" tool.
+
+## Note
+
+In case the Vendor Specic query command is not support by the rmware, it will run the CMIS standard query implemented by the rmware.
+
+```
+# flint -d <cable device> q
+```
+
+## Querying Firmware Information from an AOC / Transceiver
+
+Querying a rmware cable transceiver connected to the host (NIC or switch) is done using the "int" tool. To do so, the user should use the "-linkx" ag.
+
+```
+# flint -d <device> --linkx --downstream_device_ids <ids> [--output_file <file_name>] q
+```
+
+## Query ports 1,2,5 Example:
+
+```
+# flint -d <device> --linkx --downstream_device_ids 1 , 2 , 5 q
+```
+
+The system responds with information about the rmware version loaded into the transceivers.
+
+The rmware version of all cables plugged into ports 1…40 of a switch with lid #nn can alternatively be checked with the mlxlink command:
+
+```
+# for i in { 1 .. 40 }; do echo $i; mlxlink -d lid-nn -p $i -m | grep 'Part\|FW' ; done
+```
+
+## Checking successful burning and operation - Example:
+
+It is essential to check that the links come up AFTER the cable FW is updated and reactivated. This can be done as follows:
+
+```
+# for i in { 36 .. 40 }; do echo $i; mlxlink -d lid-nn -p $i -m | grep 'Part\|FW\|State' ; done
+```
+
+The 'State' parameter was added to the query. The response has the following format (example):
+
+```
+# 36 State                           : Active Vendor Part Number              : MFS1S00-H010 FW Version                      : 38.100 . 59
+```
+
+37
+
+State                           : Active
+
+Vendor Part Number              : MFS1S00-H010
+
+FW Version                      :
+
+38.100 . 59
+
+38
+
+State                           : Active
+
+Vendor Part Number              : MFS1S00-H010
+
+FW Version                      :
+
+38.100 . 59
+
+39
+
+State                           : Active
+
+Vendor Part Number              : MFS1S00-H010
+
+FW Version                      :
+
+38.100 . 59
+
+40
+
+State                           : Active
+
+Vendor Part Number              : MFS1S00-H010
+
+FW Version                      :
+
+38.100 . 59
+
+## Querying the Firmware Image
+
+To query the FW image on a device, use the following command line:
+
+# flint -d &lt;device&gt; q
+
+To query the FW image in a le, use the following command line:
+
+# flint -i &lt;image file&gt; q
+
+## where:
+
+| device   | Device on which the query is run.   |
+|----------|-------------------------------------|
+| image le | Image le on which the query is run. |
+
+## Examples:
+
+- Query the FW on the device.
+
+# flint -d /dev/mst/mt4099\_pci\_cr0 query
+
+- Query the FW image le.
+
+# flint -i 25408-2\_42\_5000-MCX354A-FCB\_A2.bin query
+
+- Security Attributes eld in Query output:
+
+This eld lists the security attributes of the device's rmware, where:
+
+- Secure-fw: This attribute indicates that this binary/device supports securermware-updates. It means that only ocially signed binaries can be loaded to the device from the host, and that the current binary is signed.
+- Signed-fw: This attribute indicates that that this binary is signed and that the device can verify digital signatures of new updates. However, unlike, secure-fw, there might still be methods to upload unsigned binaries to the device from the host.
+- debug: This attribute indicate that this binary is (or this device runs) a debugversion. Debug versions are custom made for specic data-centers or labs, and can only be installed after a corresponding debug-fw token is pushed to the device. The debug-fw-token, which is digitally signed, includes a list of the target devices MAC addresses.
+- dev: This attribute indicates that the rmware is signed with development (test) key.
+
+- Default Update Method" eld in Query Full output:{This eld reect the method which int will use in order to update the device. The user can enforce a dierent method using the -no\_fw\_ctrl or the -ocr ags.The default methods are:
+- Legacy: int will use the low level ash access registers.
+- fw\_ctrl: int will operate the 'rmware component update' state machine.
+- Secure-boot attributes
+- Secure-boot : This attribute indicates if the device supports secure-boot
+- Life-cycle : This attribute indicates the current status of secure-boot
+- Security-version:
+- For query on image: This attribute indicates the security-version of the image.
+- For query on device:
+- 'EFUSE security version': Indicates the security version of the device
+- 'Image security version': Indicates the security version of the image on the ash
+- Programming method: Indicates when the boot will program the 'EFUSE security version' to be aligned with the 'image security version'.
+
+## Verifying the Firmware Image
+
+To verify the FW image on the Flash, use the following command line:
+
+# flint -d &lt;device&gt; verify
+
+To verify the FW image in a le, use the following command line:
+
+# flint -i &lt;image file&gt; v
+
+where:
+
+device
+
+Flash device to verify.
+
+| device   | Flash device to verify.   |
+|----------|---------------------------|
+
+image le
+
+## Examples:
+
+# flint -d /dev/mst/mt4099\_pci\_cr0 v
+
+# flint -i ./image\_file.bin verify
+
+## Comparing the Binary Image
+
+Binary comparison of the rmware image enables the user to verify that a given rmware image contains the image that matches the given device.
+
+<!-- image -->
+
+- Note
+
+Since ConnectX-4/ConnectX-4 Lx devices have iTOC (image specic) and dTOC (device specic) sections at the beginning of the device ash, and the MFA2 archive does not have the dTOC information by its denition, the binary comparison will ignore the device specic sections on the device.
+
+#flint -d &lt;device&gt; -i &lt;fw image&gt; --silent (optional) bc (or binary\_compare)
+
+## The Verify Command on Encrypted Flash/Image
+
+<!-- image -->
+
+The int tool supports the verify command on encrypted ash/image, as follows:
+
+Image le to verify.
+
+- When both the device and the image are given the verify command: verifying encrypted ash, the int tool will execute binary-compare between the ash and the given image (the image is expected to be the one burnt on the device). In case of a device in recovery mode, the verify action is applicable before transcoding.
+- When an encrypted device/image is given the verify command: only DTOC CRCs will be veried. In case a device is given, the verify is applicable in recovery mode only.
+
+## Performing Checksum Calculation on Image/Device
+
+The int utility allows performing an MD5 checksum on the non-persistent sections of the rmware image. For example: the sections that are changed when performing a rmware upgrade.
+
+To perform a checksum on the ash, run the following command line:
+
+# int -d &lt;mst device&gt; checksumTo perform a checksum on a rmware image, run the following command line:
+
+# int -i &lt;image le&gt; checksumwhere:
+
+| device   | Flash device to verify.   |
+|----------|---------------------------|
+| image le | Image le to verify.       |
+
+Examples:
+
+int -i fw-ConnectX4Lx.bin checksum -I- Calculating Checksum ... Checksum: 68ddae6bfe42f87f09084f3f468a35c6
+
+flint -d /dev/mst/mt4117\_pciconf0 cs
+
+- -I- Calculating Checksum ...
+
+Checksum: 68ddae6bfe42f87f09084f3f468a35c6
+
+## Managing an Expansion ROM Image
+
+To burn an Expansion ROM image, run the following command:
+
+# flint -d &lt;mst device&gt; brom &lt;image name&gt;.mrom
+
+The 'brom' command installs the ROM image on the ash device or replaces an already existing one.
+
+## Example:
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 brom example.mrom Current ROM info on flash: N/A New ROM info: type=PXE version=3.5.305 cpu=AMD64 Burning ROM image - OK Restoring signature - OK # To read an expansion ROM image to a le, run the following command: # flint -d <mst device> rrom <image name>.rom Example: # flint -d /dev/mst/mt4099_pci_cr0 rromexample.mrom # flint -d /dev/mst/mt4099_pci_cr0 q Image type:     FS2 FW Version:     2.42.5000 FW Release Date: 4.5.2017 Rom Info: type=PXE version=3.5.305 cpu=AMD64 Device ID:   4099 Description:  Node             Port1            Port2            Sys image GUIDs:        f45214030001b8a0 f45214030001b8a1 f45214030001b8a2 f45214030001b8a3 MACs:                          f4521401b8a1     f4521401b8a2 VSD:
+```
+
+```
+PSID:         MT_1090120019 # To remove the expansion ROM, run the following command: # flint -d <mst device> drom Examples: # flint -d /dev/mst/mt4099_pci_cr0 drom
+```
+
+Removing ROM image  - OK
+
+Restoring signature - OK
+
+## Setting GUIDs and MACs
+
+To set GUIDs/MACs/UID for the given device, use the 'sg' (set guids) command with the guid(s), -uid and/or -mac(s) ags.
+
+## 4th Generation (Group I) Devices
+
+On 4th generation/Group I devices, the 'sg' command can operate on both the image le and the image on the ash. When running the 'sg' command on an image on the ash, if the GUIDs/MACs/UIDs in the image are non-blank, the int will re-burn the current image using the given GUIDs/MACs/UIDs.
+
+1. Change the GUIDs/MACs on a device:
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 q -W- Running quick query - Skipping full image integrity checks. Image type:      FS2 FW Version:      2.42.5000 FW Release Date: 4.5.2017 Device ID:       4099 Description:     Node             Port1            Port2           Sys image
+```
+
+GUIDs:           f45214030001b8a0 f45214030001b8a1 f45214030001b8a2 f45214030001b8a3 MACs:                                 f4521401b8a1     f4521401b8a2 VSD: PSID:            MT\_1090120019 # flint -d /dev/mst/mt4099\_pci\_cr0 -guid 0x452140300abadaba -mac 0x300abadaba sg -W- GUIDs are already set, re-burining image with the new GUIDs ... You are about to change the Guids/Macs/Uids on the device: New Values         Current Values Node GUID:        452140300abadaba   f45214030001b8a0 Port1 GUID:       452140300abadabb   f45214030001b8a1 Port2 GUID:       452140300abadabc   f45214030001b8a2 Sys.Image GUID:   452140300abadabd   f45214030001b8a3 Port1 MAC:            00300abadaba       f4521401b8a1 Port2 MAC:            00300abadabb       f4521401b8a2 Do you want to continue ? (y/n) [n] : y Burning FS2 FW image without signatures - OK Restoring signature - OK # flint -d /dev/mst/mt4099\_pci\_cr0 q Image type:      FS2 FW Version:      2.31.5050 FW Release Date: 4.5.2014 Device ID:       4099 Description:     Node             Port1            Port2            Sys image GUIDs:           452140300abadaba 452140300abadabb 452140300abadabc 452140300abadabd
+
+MACs:                                 00300abadaba     00300abadabb
+
+VSD:
+
+PSID:            MT\_1090120019
+
+## 2. Change the GUIDs/MACs on an image le:
+
+# flint -i /tmp/image.bin q
+
+Image type:      fs2
+
+FW Version:      2.31.5050
+
+FW Release Date: 4.5.2014
+
+Device ID:       4099
+
+Description:     Node             Port1            Port2            Sys image
+
+GUIDs:           f45214030001b8a0 f45214030001b8a1 f45214030001b8a2 f45214030001b8a3
+
+MACs:                                 00300abadaba     00300abadabb
+
+VSD:
+
+PSID:            MT\_1090120019
+
+# flint -i /tmp/image.bin -guid 0002c9000abcdef0 -mac 02c90abcdef0 sg
+
+You are about to change the Guids/Macs/Uids on the device:
+
+New Values         Current Values
+
+Node GUID:      0002c9000abcdef0   f45214030001b8a0
+
+Port1 GUID:     0002c9000abcdef1   f45214030001b8a1
+
+Port2 GUID:     0002c9000abcdef2   f45214030001b8a2
+
+Sys.Image GUID: 0002c9000abcdef3   f45214030001b8a3
+
+Port1 MAC:          02c90abcdef0       00300abadaba
+
+Port2 MAC:          02c90abcdef1       00300abadabb
+
+Do you want to continue ? (y/n) [n] : y
+
+```
+Restoring signature - OK# flint -i /tmp/image.bin q Image type:      FS2 FW Version:      2.31.5050 FW Release Date: 4.5.2014 Device ID:       4099 Description: Node             Port1            Port2            Sys image GUIDs:       0002c9000abcdef0 0002c9000abcdef1 0002c9000abcdef2 0002c9000abcdef3 MACs:                             02c90abcdef0     02c90abcdef1 VSD: PSID:            MT_1090120019
+```
+
+## 5th Generation (Group II) Devices
+
+On 5th Generation (Group II) devices, the 'sg' command can operate on both the image le and the image on the ash. When running the 'sg' command on an image on the ash, -uid ag must be specied. For ConnectX-4, -guid/-mac ags can be specied. By default, 8 GUIDs will be assigned for each port starting from base, base+1 up until base+7 for port 1 and base+8 up until base+15 for port 2.
+
+To change the step size and the number of GUIDs per port, specify guids\_num=&lt;num&gt; step\_size=&lt;size&gt; to the sg command.
+
+## 1. Change GUIDs for device:
+
+```
+# flint -d /dev/mst/mt4113_pciconf0 q Image type:      FS3 FW Version:      10.10.3000 FW Release Date: 29.4.2014 Description:     UID                GuidsNumber   Step Base GUID1:      0002c903002ef500   8             1 Base GUID2:      0002c903002ef508   8             1
+```
+
+```
+Base MAC1:       0002c92ef500       8             1 Base MAC2:       0002c92ef508       8             1 Image VSD: Device VSD: VSD PSID:            MT_1240110019 # flint -d /dev/mst/mt4113_pciconf0 -uid 0002c123456abcd -ocr sg -W- Firmware flash cache access is enabled. Running in this mode may cause the firmware to hang. Updating GUID section - OK Updating ITOC section - OK Restoring signature   - OK # flint -d /dev/mst/mt4113_pciconf0 q Image type:      FS3 FW Version:      10.10.3000 FW Release Date: 29.4.2014 Description:     UID               GuidsNumber   Step Base GUID1:      00002c123456abcd  8             1 Orig Base GUID1: 0002c903002ef500  8             1 Base GUID2:      00002c123456abd5  8             1 Orig Base GUID2: 0002c903002ef508  8             1 Base MAC1:       00002c56abcd      8             1 Orig Base MAC1:  0002c92ef500      8             1 Base MAC2:       00002c56abd5      8             1 Orig Base MAC2:  0002c92ef508      8             1 Image VSD:
+```
+
+Device VSD:      VSD
+
+PSID:           MT\_1240110019
+
+<!-- image -->
+
+## Note
+
+Orig Base GUID/MAC refers to the GUIDs/MACs located in the MFG(manufacture guids) section of the ash/image.
+
+## 2. Change GUIDS for device (specifying guids\_num and step\_size):
+
+# flint -d /dev/mst/mt4113\_pciconf0 q
+
+Image type:      FS3
+
+FW Version:      10.10.3000
+
+FW Release Date: 29.4.2014
+
+Description:     UID               GuidsNumber  Step
+
+Base GUID1:      0002c903002ef500  8            1
+
+Base GUID2:      0002c903002ef508  8            1
+
+Base MAC1:       0002c92ef500      8            1
+
+Base MAC2:       0002c92ef508      8            1
+
+Image VSD:
+
+Device VSD:      VSD
+
+PSID:            MT\_1240110019
+
+# flint -d /dev/mst/mt4113\_pciconf0 -uid 0000000000000001 -ocr sg guids\_num=2 step\_size=1
+
+-W- Firmware flash cache access is enabled. Running in this mode may cause the firmware to hang.
+
+Updating GUID section - OK
+
+Updating ITOC section - OK
+
+```
+Restoring signature   - OK # flint -d /dev/mst/mt4113_pciconf0 q Image type:      FS3 FW Version:      10.10.3000 FW Release Date: 29.4.2014 Description:     UID               GuidsNumber  Step Base GUID1:      0000000000000001  2            1 Base GUID2:      0000000000000003  2            1 Base MAC1:       000000000001      2            1 Orig Base MAC1:  0002c92ef500      8            1 Base MAC2:       000000000003      2            1 Orig Base MAC2:  0002c92ef508      8            1 Image VSD: Device VSD:      VSD
+```
+
+```
+Orig Base GUID1: 0002c903002ef500  8            1 Orig Base GUID2: 0002c903002ef508  8            1 PSID:            MT_1240110019 3. Change GUIDs for image: # flint -i /tmp/connect-ib.bin q Image type:      FS3 FW Version:      10.10.3000 FW Release Date: 29.4.2014 Description:     UID               GuidsNumber  Step Base GUID1:      0002c903002ef500  8            1
+```
+
+```
+Base GUID2:      0002c903002ef508  8            1 Base MAC1:       0002c92ef500      8            1 Base MAC2:       0002c92ef508      8            1 Image VSD: Device VSD:      VSD PSID:            MT_1240110019 # flint -i /tmp/connect-ib.bin -uid 000123456abcd sg Updating GUID section - OK Updating ITOC section - OK Restoring signature   - OK # flint -i /tmp/connect-ib.bin q Image type:      FS3 FW Version:      10.10.3000 FW Release Date: 29.4.2014 Description:     UID               GuidsNumber  Step Base GUID1:      000000123456abcd  8            1 Orig Base GUID1: 0002c903002ef500  8            1 Base GUID2:      000000123456abd5  8            1 Orig Base GUID2: 0002c903002ef508  8            1 Base MAC1:       00000056abcd      8            1 Orig Base MAC1:  0002c92ef500      8            1 Base MAC2:       00000056abd5      8            1 Orig Base MAC2:  0002c92ef508      8            1 Image VSD:
+```
+
+```
+Device VSD:      VSD
+```
+
+## PSID:            MT\_1240110019 4. Change GUIDs and MACs for the ConnectX-4 device: # flint -d /dev/mst/mt4115\_pciconf0 -guid e41d2d0300570fc0 -mac 0000e41d2d570fc0 -ocr sg -W- Firmware flash cache access is enabled. Running in this mode may cause the firmware to hang. Updating GUID section - OK Updating ITOC section - OK Restoring signature   - OK # flint -d /dev/mst/mt4115\_pciconf0 q Image type:      FS3 FW Version:      12.0100.5630 FW Release Date: 23.3.2015 Description:     UID                GuidsNumber Base GUID:       e41d2d0300570fc0   4 Base MAC:        e41d2d570fc0       4 Image VSD: Device VSD: PSID:            MT\_2190110032 add note:
+
+GUIDs and MACs can be changed separately on ConnectX4
+
+## Preparing a Binary Firmware Image for Pre-assembly Burning
+
+In some cases, OEMs may prefer to pre-burn the ash before it is assembled on board.To generate an image for pre-burning for 4th generation (Group I) devices, use the mlxburn '-striped\_image' ag. The 'striped image' le layout is identical to the image layout on the ash, hence making it suitable for burning verbatim.When pre-burning, the GUIDs/MACs inside the image should be unique per device. The following are two methods to pre-burn an image. You can choose the best method suitable for your needs.
+
+## Method 1: Pre-burn an Image with Blank GUIDs/MACs
+
+In this method, the image is generated with blank GUIDs and CRCs. The GUIDs are set after the device is assembled using the int "sg" command. To set GUIDs take less than 1 second when running on an image with blank GUIDs (through a PCI device).
+
+<!-- image -->
+
+## Note
+
+A device that is burnt with blank GUIDs/MACs will not boot as a functional network device as long as the GUIDs/MACs are not set.
+
+To pre-burn an image with blank GUIDs/MACs:
+
+1. Generate a striped image with blank GUIDs.
+2. Burn the image to a ash using an external burner.
+3. (Optional) After assembly, query the image on ash to verify there are no GUIDs on the device.
+
+```
+# mlxburn -fw ./fw-ConnectX3-rel.mlx -./MCX354A-FCB_A2-A5.ini -wrimage./fw-ConnectX3-rel.bin -striped_image -blank_guids -I- Generating image ... -I- Image generation completed successfully.
+```
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 q Image type:      FS2 FW Version: 2.31 . 5050 FW Release Date: 4.5 . 2014
+```
+
+Device ID:
+
+4099
+
+Description: Node             Port1            Port2
+
+Sys image
+
+GUIDs:       ffffffffffffffff ffffffffffffffff
+
+ffffffffffffffff ffffffffffffffff
+
+MACs:                         ffffffffffffffff
+
+ffffffffffffffff
+
+VSD:         n/a
+
+PSID:        MT\_1090120019
+
+- -W- GUIDs/MACs values and their CRC are not set.
+4. Set the correct GUIDs. Since the image is with blank GUIDs, this operation takes less than 1 second.
+
+# flint -d /dev/mst/mt4099\_pci\_cr0 -guid 0x0002c9030abcdef0 -mac 0x0002c9bcdef1 sg
+
+5. Query the image on ash to verify that the GUIDs are set correctly.
+
+sg# flint -d /dev/mst/mt4099\_pci\_cr0 q
+
+Image type:      FS2
+
+FW Version:
+
+2.31 . 5050
+
+FW Release Date:
+
+4.5 . 2014
+
+Device ID:
+
+4099
+
+Description:     Node             Port1            Port2
+
+Sys image
+
+GUIDs:           0002c9030abcdef0 0002c9030abcdef1
+
+0002c9030abcdef2 0002c9030abcdef3
+
+MACs:                                 0002c9bcdef1
+
+0002c9bcdef2
+
+VSD:             n/a
+
+## Method 2: Pre-burn an Image with Specic GUIDs/MACs for Each Device
+
+In this method, a 'base' image is generated with arbitrary default GUIDs and then updated with the correct GUIDs for each device.
+
+To pre-burn an image with specic GUIDs/MACs for each device:
+
+1. Generate the base image with arbitrary default GUIDs.
+2. Per device, set the device specic GUIDs in the image.
+3. (Optional) After assembly, query the image on ash to verify there are no GUIDs on the device.
+
+```
+# mlxburn -fw./fw-ConnectX3-rel.mlx -c ./MCX354A-FCB_A2-
+```
+
+```
+A5.ini -wrimage ./fw-ConnectX3-rel.bin -striped_image
+```
+
+```
+flint -i ./fw-ConnectX3-rel.bin -guid 0x0002c9030abcdef0 -mac 0x0002c9bcdef1 -striped_image sg
+```
+
+```
+sg# flint -i ./fw-ConnectX3-rel.bin -striped_image q Image type:      FS2 FW Version: 2.31 . 5050 FW Release Date: 4.5 . 2014 Device ID: 4099 Description:     Node             Port1            Port2 Sys image
+```
+
+GUIDs:           0002c9030abcdef0 0002c9030abcdef1
+
+0002c9030abcdef2 0002c9030abcdef3
+
+MACs:                                 0002c9bcdef1
+
+0002c9bcdef2
+
+VSD:             n/a
+
+PSID:            MT\_1090120019
+
+Now the fw-ConnectX3-rel.bin image can be pre-burned to the ash. After the assembly, the device would be fully functional.
+
+## Setting the VSD
+
+To set the vsd for the given image/device (4th generation/Group I), use the sv command with -vsd ag.
+
+## Example:
+
+# flint -d /dev/mst/mt4099\_pci\_cr0 -vsd "MELLANOX" sv
+
+Setting the VSD     - OK
+
+Restoring signature - OK
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 q Image type:      FS2 FW Version: 2.31 . 5050 FW Release Date: 4.5 . 2014 Device ID: 4099 Description:     Node             Port1            Port2 Sys image GUIDs:           f45214030001b8a0 f45214030001b8a1 f45214030001b8a2 f45214030001b8a3 MACs:                                 00300abadaba 00300abadabb VSD:             MELLANOX
+```
+
+## Disabling/Enabling Access to the Hardware
+
+The secure host feature enables ConnectX family devices to block access to its internal hardware registers. The hardware access in this mode is allowed only if a correct 64 bits key is provided.
+
+<!-- image -->
+
+## Note
+
+The secure host feature requires a MLNX\_OFED driver installed on the machine.
+
+## 4th Generation Devices
+
+To disable/enable access to the hardware:
+
+1. Set the key:
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 set_key Setting the HW Key - OK Restoring signature - OK
+```
+
+<!-- image -->
+
+## Note
+
+A driver restart is required to activate the new key.
+
+```
+22062011
+```
+
+## 2. Access the HW while HW access is disabled:
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 q on the device. E- Run "flint -d /dev/mst/mt4099_pci_cr0 hw_access enable"
+```
+
+```
+E- Cannot open /dev/mst/mt4099_pci_cr0: HW access is disabled in order to enable HW access.
+```
+
+## 3. Enable HW access:
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 hw_access enable
+```
+
+```
+Enter Key: ********
+```
+
+## 4. Disable HW access:
+
+# flint -d /dev/mst/mt4099\_pci\_cr0 hw\_access disable
+
+<!-- image -->
+
+## Warning
+
+WARNING:
+
+1. Once a hardware access key is set, the hardware can be accessed only after the correct key is provided.
+2. If a key is lost, there is no way to recover it using the tool. The only way to recover from a lost key is to:
+- Connect the ash-not-present jumper on the card
+- Boot in "ash recovery" mode
+- Re-burn FW
+
+Or
+
+- Re-set the HW access key
+
+For further details, please refer to Secure Host.
+
+## 5th Generation Devices
+
+Secure Host can be enabled on 5th generation devices in one of the following manners:
+
+1. Set the key:
+2. Disable HW access:
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 set_key 18022018 -I- Secure Host was enabled successfully on the device.
+```
+
+# flint -d /dev/mst/mt4115\_pciconf0 hw\_access disable 18022018 -I- Secure Host was enabled successfully on the device.
+
+If the key was not provided in the command line, an interactive shell will ask for it, and verifying it:
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 set_key Enter Key : ******** Verify Key : ******** -I- Secure Host was enabled successfully on the device.
+```
+
+1. Disable the Secure Host (Enable HW access):
+
+# flint -d /dev/mst/mt4115\_pciconf0 hw\_access enable 18022018
+
+- -I- The Secure Host was disabled successfully on the device. And the same as previous, providing the key can be done in interactive shell:
+- -I- The Secure Host was disabled successfully on the device.
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 hw_access enable Enter Key : ********
+```
+
+## Flash Operations
+
+## Reading a Word from Flash
+
+To read one dword from Flash memory, use the following command line:
+
+```
+# flint -d <device> rw addr
+```
+
+where:
+
+| device   | The device the dword is read from.   |
+|----------|--------------------------------------|
+| addr     | The address of the word to read.     |
+
+## Example:
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 rw 0x20
+```
+
+## Writing a dword to Flash
+
+To write one dword to Flash memory, use the following command line:
+
+```
+# flint -d <device> ww addr data
+```
+
+where:
+
+| device   | The device the dword is written to.   |
+|----------|---------------------------------------|
+| addr     | The address of the word to write.     |
+| data     | The value of the word.                |
+
+## Example:
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 ww 0x10008 0x5a445a44
+```
+
+## Writing a dword to Flash Without Sector Erase
+
+To write one dword to Flash memory without sector erase , use the following command line:
+
+```
+# flint -d <device> wwne addr data
+```
+
+where:
+
+| device   | The device the dword is written to..   |
+|----------|----------------------------------------|
+| addr     | The address of the word to write.      |
+| data     | The value of the word.                 |
+
+## Example:
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 wwne 0x10008 0x5a445a44
+```
+
+Note that the result may be dependent on the Flash type. Usually, bitwise and between the specied word and the previous Flash contents will be written to the specied address.
+
+## Erasing a Sector
+
+To erase a sector that contains a specied address, use the following command line:
+
+```
+# flint -d <device> e addr
+```
+
+where:
+
+| device   | The device the dword is erased from.                        |
+|----------|-------------------------------------------------------------|
+| addr     | The address of a word in the sector that you want to erase. |
+
+Example:
+
+```
+# flint -d /dev/mst/mtusb1 e 0x1000
+```
+
+## Querying Flash Parameters
+
+To query ash parameters use the following command line:
+
+```
+# flint -d <device> [-ocr] hw query
+```
+
+where:
+
+device
+
+Example:
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 hw query
+```
+
+The device to query.
+
+## Firmware Timestamping for MultiHost Environment
+
+In a multi-host environment, every host can upgrade the NIC rmware. All hosts are treated equally and there is no designated host. Hence, there can be situations where one host will try to upgrade the rmware and another will try to downgrade; which may lead to two or more unnecessary server reboots. In order to avoid such situations, the administrator can add a timestamp to the rmware they want to upgrade to. Attempts to burn a rmware image with a timestamp value that is lower than the current rmware timestamp will fail.
+
+<!-- image -->
+
+## Note
+
+Firmware timestamping can be used on Connect-IB/ConnectX4/ConnectX-4 Lx HCAs for controlling the rmware upgrade/downgrade ow.
+
+## Setting a Timestamp on Image
+
+In order to set a timestamp on an image, run:
+
+```
+# flint -i ./fw4115
+```
+
+<!-- image -->
+
+## Note
+
+The user can either specify a combined date and time timestamp in UTC which conforms to ISO 8601, or let the tool use the machine's time for the timestamp.
+
+```
+.bin timestamp set [UTC time]
+```
+
+## Querying a Timestamp on Image
+
+To view the timestamp that was set on the device, run:
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 timestamp query Current timestamp    : N/A. No valid timestamp found
+```
+
+```
+Next timestamp       : 2015 - 12 -21T10: 58 :23Z 12.15 . 0005
+```
+
+- 'Current timestamp' represents the current running rmware timestamp. If 'N/A' is visible, then the timestamp entry is invalid (example: rst use of the feature or after resetting the timestamp).
+- 'Next timestamp' represents the next rmware that is allowed to be burnt on the HCA. Updating the 'Next timestamp' requires an equal or newer timestamp to be provided.
+
+## Resetting a Timestamp on Device
+
+To reset the timestamp that was set on the device, run:
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 timestamp reset
+```
+
+Resetting the timestamp on device causes invalidation of both 'Current timestamp' and 'Next timestamp' elds.
+
+## Setting a Timestamp on Device
+
+In case it is not possible to modify the rmware image, it is possible to set the timestamp directly on the device by specifying the timestamp and rmware version tied to it.
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 timestamp set <UTC time> <Firmware version>
+```
+
+## Querying a Timestamp on Device
+
+To view the timestamp that was set on the device, run:
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 timestamp query Current timestamp : N/A. No valid timestamp found
+```
+
+```
+Next timestamp : 2015 -12 -21T10: 58 :23Z 12.15 . 0005
+```
+
+- 'Current timestamp' represents the current running rmware timestamp. If N/A is visible, then the timestamp entry is invalid (example: rst use of the feature or after resetting the timestamp).
+- 'Next timestamp' represents the next rmware that is allowed to be burnt on the HCA. Updating the 'Next timestamp' requires an equal or newer timestamp to be provided.
+
+## Resetting a Timestamp on Device
+
+To reset the timestamp that were set on the device, run:
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 timestamp reset
+```
+
+Resetting the timestamp on device causes invalidation of both 'Current timestamp' and 'Next timestamp' elds.
+
+## Important Notes
+
+Please note the following:
+
+- If a rmware image contains a timestamp, the burning tool will automatically attempt to set it on the device. If the operation succeeds, the rmware will be burnt.
+- If a timestamp was only set on the device, the burning tool will prevent the burning of any rmware version dierent than the one set in the timestamp set operation.
+- Lack of timestamp in both image and device will cause no checks to be performed.
+
+## int/mlxburn Limitations
+
+- When running int/mlxburn via an MTUSB-1 device, a burn/query command may take up to 45 minutes to complete.
+- To accelerate the burn process add the ag -no\_ash\_verify to the command line which skips the ash verication step. This ag, however, does not verify if the image is burnt correctly.
+- Burning an image to a ConnectX-3 adapter in Flash recovery mode may fail on some server types (that use PCIe spread spectrum). The tool may not be able to recognize the device's PCI CONF0 or the image burn may not complete successfully.
+- To burn the device, use the MTUSB-1 connection.
+- To load the newly burnt rmware image, a driver restart is required for ConnectX3/ConnectX-3 Pro cards.
+- For fth generation (Group II) devices, run the mlxfwreset tool or reboot the system.
+
+## Secure Host
+
+Secure host is the general term for the capability of a device to protect itself and the subnet from malicious software through mechanisms such as blocking access of untrusted entities to the device conguration registers, directly (through pci\_cr or pci\_conf) and indirectly (through MADs).
+
+<!-- image -->
+
+## Warning
+
+WARNING:
+
+- Once a hardware access key is set, the hardware can be accessed only after the correct key is provided.
+- If a key is lost, please refer to Key Loss Recovery.
+
+## Note
+
+- The hardware access in this mode is allowed only if a correct 64 bits key is provided.
+- The secure host feature for ConnectX-3/ConnectX-3 Pro HCAs requires a MLNX\_OFED driver installed on the machine.
+
+## Using Secure Host
+
+Secure Host feature is supported for all NVIDIA® network adapters (listed in Group 1 and group 2). For group 1 network adapters, the user is required to generate and burn a rmware image that supports the feature (see 'Generating/Burning a Firmware Supporting Secure Host' below).
+
+For Group 2 network adapters, the feature is supported on rmware version 1x.22.1002 or newer.
+
+## Generating/Burning a Firmware Supporting Secure Host
+
+1. Make sure you have INI and mlx les suitable for the device.
+1. Add cr\_protection\_en=true under [HCA] section in the INI le.
+2. Generate an image using mlxburn, for example run:
+2. Burn the image on the device using int:
+3. For changes to take eect, reboot is required.
+
+```
+-rel.mlx -conf ./secure_host.ini -
+```
+
+```
+# mlxburn -fw ./fw4099 wrimage fw4099 .secure.bin
+```
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 -i fw4099 .secure.bin b
+```
+
+## Setting the Secure Host Key
+
+To set the key, run:
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 set_key Setting the HW Key - OK Restoring signature - OK
+```
+
+<!-- image -->
+
+- Note
+
+A driver restart is required to activate the new key.
+
+## Disabling/Enabling Access to the Hardware
+
+1. Access the hardware while hardware access is disabled:
+2. Enable hardware access:
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 q on the device. E- Run "flint -d /dev/mst/mt4099_pci_cr0 hw_access enable"
+```
+
+```
+E- Cannot open /dev/mst/mt4099_pci_cr0: HW access is disabled in order to enable HW access.
+```
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 hw_access enable
+```
+
+```
+22062011
+```
+
+```
+Enter Key: ********
+```
+
+3. Disable hardware access:
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 hw_access disable
+```
+
+## Removing the Secure Host
+
+## Note
+
+This section is applicable to Group 1 network adapters only.
+
+To remove the secure host feature:
+
+1. Make sure you have INI and MLX le suitable for the device.
+1. Remove cr\_protection\_en=true from the INI (if present)
+2. Generate the image using mlxburn, for example run:
+2. Burn the rmware on the device (make sure hardware access is enabled prior to burning):
+3. Execute a driver restart in order to load the unsecure rmware:
+
+```
+-rel.mlx -conf ./unsecure_host.ini
+```
+
+```
+# mlxburn -fw ./fw4099 -wrimage fw4099 .unsecure.bin
+```
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 -i fw4099 .unsecure.bin b
+```
+
+# service openibd restart
+
+## Key Loss Recovery
+
+If a key is lost, there is no way to recover it using the tool. The only way to recover is to:
+
+1. Connect the ash-not-present jumper on the card.
+2. Reboot the machine.
+3. Re-burn rmware(for Group 2 network adapters re-burn the rmware following the process in Burning a New Device.)
+4. Remove the ash-not-present jumper.
+5. Reboot the machine
+6. Re-set the hardware access key
+
+## Secure Firmware Update
+
+<!-- image -->
+
+## Note
+
+Secure Firmware Update is supported only on ConnectX-4 onwards adapter cards.
+
+A 'Secure rmware update' is the ability of a device to verify digital signatures of new rmware binaries, in order to assure that only ocially approved versions can be installed from the host, the network[1] or a Board Management Controller (BMC).
+
+The rmware of devices with 'secure rmware up date' functionality (secure FW), restricts access to specic commands and registers that can be used to modify the rmware binary image on the ash, as well as commands that can jeopardize security in general. Most notably, the commands and registers for random ash access are disabled.
+
+Secure FW veries new binaries before activating them, compared to legacy devices where this task is done by the update tool using direct ash access commands. In addition to signature verication, secure FW also checks that the binary is designated to the same device model, that the new rmware is also secured, and that the new FW version is not included in a forbidden versions blacklist. The rmware rejects binaries that do not match the verication criteria.
+
+Secure FW utilizes the same 'fail safe' upgrade procedures, so events like power failure during update should not leave the device in an unstable state. The table below lists the impact of secure FW update on MFT tools.
+
+| Tool           | Flow                                                    | SecureFW                                                     | With CS Token                                                | Blocked Commands   |
+|----------------|---------------------------------------------------------|--------------------------------------------------------------|--------------------------------------------------------------|--------------------|
+| int / mlxbur n | Burn FW                                                 | Working with controlled fw update                            | Working with controlled fw update                            |                    |
+|                | Query                                                   | Working with controlled fw update                            | Working with controlled fw update                            |                    |
+|                | Set GUIDs                                               | Working with controlled fw update                            | Working with controlled fw update                            |                    |
+|                | Verify                                                  | Working partially (BOOT image)                               | Working partially (BOOT image)                               |                    |
+|                | Set DV INFO: SET MFG, SET VSD, VPD                      | Not supported in Secure FW                                   | Not supported in Secure FW                                   | MFBA               |
+|                | ROM OPS: BROM, DROM                                     | Not supported, BOOT image modication is not supported (MFBA) | Not supported, BOOT image modication is not supported (MFBA) | MFBA               |
+|                | "-ocr" override cache replacement (Direct ash GWaccess) | Not supported in Secure FW                                   | Not supported in Secure FW                                   | Flash GWis blocked |
+|                | HWSET (Set ash parameters)                              | Flash GWis blocked                                           | Flash GWis blocked                                           | Flash GWis blocked |
+
+| Tool                   | Flow                         | SecureFW                           | With CS Token                     | Blocked Commands                                                                                                            |
+|------------------------|------------------------------|------------------------------------|-----------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+|                        | "--no_fw_ctrl" (Legacy Flow) | Not supported in Secure FW         | Not supported in Secure FW        | MFBA                                                                                                                        |
+| mlxfw manag er / mlxup | Burn FW                      | Working with controlled fw update  | Working with controlled fw update |                                                                                                                             |
+| mlxfw manag er         | with -- no_fw_ctrl           | Not supported in Secure FW         | Not supported in Secure FW        | MFBA                                                                                                                        |
+| mlxdu mp               | fsdump                       | Blocked icmds                      | Working                           | gcif_get_ft_info, gcif_get_ft_list, gcif_get_fg, gcif_get_fg_list, gcif_get_fte, gcif_get_fte_list                          |
+| mlxdu mp               | phyUc                        | Blocked icmds                      | working                           | gcif_phy_uc_get_array_ prop_px, gcif_phy_uc_set_get_d ata, gcif_phy_uc_get_array_ prop_EDR, gcif_phy_uc_get_array_ prop_HDR |
+| mlxdu mp               | rxdump                       | CR-Space is locked & Blocked icmds | working                           | gcif_read_rx_slice_desc , gcif_read_rx_slice_pack et                                                                        |
+| mlxdu mp               | sxdump                       | CR-Space is locked & Blocked icmds | working                           | gcif_read_wq_buf fer                                                                                                        |
+| wqdu mp                | Dump QP contexts             | Blocked icmds                      | working                           | gcif_read_context                                                                                                           |
+| wqdu mp                | Dump WQs                     | Blocked icmds                      | working                           | gcif_read_host_m em, gcif_read_q_en- try, gcif_qp_get_pi_ci                                                                 |
+| wqdu mp                | ICM                          | Blocked icmds                      | working                           | gcif_read_icm                                                                                                               |
+
+| Tool                 | Flow                            | SecureFW                                    | With CS Token                   | Blocked Commands                |
+|----------------------|---------------------------------|---------------------------------------------|---------------------------------|---------------------------------|
+|                      | WRITE QP (Devmon)               |                                             | working                         | gcif_write_context              |
+| mget_ temp           | hw_access                       | Read Only CR- Space                         | working                         | Read Only CR- Space             |
+| mcra                 | Read                            | working                                     | working                         | working                         |
+| mcra                 | Write                           | Read Only CR- Space                         | working                         | Read Only CR- Space             |
+| mstdu mp             | Read                            | working                                     | working                         | working                         |
+| mlxtra ce / fwtrac e | MEM&FIFO                        | Only fwtrace is supported and only in Linux | working                         | Read Only CR- Space             |
+| pckt_d rop           | uses write to CR- Space to work | Read Only CR- Space                         | working                         | Read Only CR- Space             |
+| mlxlink              | working                         | working                                     | working                         | working                         |
+| mlxreg               | working                         | working                                     | working                         | working                         |
+| mlxca bles           | working                         | working                                     | working                         | working                         |
+| mlxco ng             | working                         | working                                     | working                         | working                         |
+| mlxfwr eset          | working                         | working                                     | working                         | working                         |
+| i2c/ml xi2c          | Not relevant when not in livesh | Not relevant when not in livesh             | Not relevant when not in livesh | Not relevant when not in livesh |
+| i2c/ml xi2c          | With Forceag (ENV VAR)          | Read Only CR- Space                         | working                         | Read Only CR- Space             |
+
+## Secure Firmware Implications on Burning Tools
+
+When Secure Firmware is enabled, the int output slightly changes due to the dierences in the underlying NIC accessing methods. Some functionalities may be restricted according to the device security level.
+
+int query under secure mode:
+
+```
+# flint -d /dev/mst/mt4115_pciconf0 q Image type:      FS3 FW Version: 12.19 . 2278 FW Release Date: 7.6 . 2017 Description:     UID                GuidsNumber Base GUID:       7cfe90030029205e 4 Base MAC:        00007cfe9029205e 4 Image VSD: Device VSD: PSID:            MT_2190110032 Security Attributes: secure-fw, dev
+```
+
+<!-- image -->
+
+## Note
+
+Unavailable information is reported as N/A.
+
+## Burning/Querying a Component
+
+## Burning a Component Firmware Image
+
+## Clock Synchronizer Images
+
+The int utility enables the user to burn the Clock Synchronizer rmware from a binary image.
+
+```
+# flint --device <mst device> --image <clock synchronizer image> burn
+```
+
+Where:
+
+| -d&#124;--device   | mst device                                 |
+|--------------------|--------------------------------------------|
+| -i&#124;--image    | Specied component rmwarew image le to use. |
+
+## Querying the Component Firmware Image
+
+## Clock Synchronizer Images
+
+To query the Clock Synchronizer image on a device, use the following command line:
+
+```
+# flint --device <mst device> --component_type sync_clock
+```
+
+query\_components
+
+To query the Clock Synchronizer image in a le, use the following command line:
+
+# flint --image &lt;image file&gt; query
+
+## mlxburn - Firmware Image Generator and Burner
+
+mlxburn is a tool for rmware (FW) image generation and/or for burning a rmware image to the Flash/EEPROM attached to an NVIDIA device. Both functions or a single function of mlxburn can be activated by means of command line options (see mlxburn Synopsis). It can also query for rmware attributes (e.g., rmware version, GUIDs, etc.) and VPD info of adapter cards and switch systems.
+
+mlxburn allows for customization of standard NVIDIA rmware for OEM specic needs (e.g., a specic adapter board type). See Customizing Firmware.
+
+## Generating and Burning Firmware
+
+The mlxburn rmware update ow is composed of two separate stages: image generation and image burning. In the image generation stage, a given NVIDIA rmware release in .mlx format is processed together with a board-specic conguration (.ini) le to generate a 'burnable' rmware image. This image is burnt to the Flash/EERPROM attached to an NVIDIA device in the second stage. The burning process retains device specic data such as GUIDs, UIDs, MACs, VSD, and BSN. Also, the burn process is failsafe by default.
+
+FW Generation and Burning
+
+<!-- image -->
+
+mlxburn runs both stages by default, but it may perform only one by means of command options. If '-wrimage' is specied (see mlxburn Synopsis), only image generation is performed. Specifying the '-image' option skips the image generation stage and loads the provided image (generated in a previous run of mlxburn using the '-wrimage' option).
+
+## Customizing Firmware
+
+An NVIDIA rmware image can be customized (usually) to t a specic board type. The customization is done by using a FW parameter-set le in the image generation stage. This le has a .ini format. Each parameter-set le has a unique parameter-set ID (PSID), which is kept in the device Flash/EEPROM and allows retaining device conguration during future FW updates.
+
+During a device FW update, mlxburn reads the PSID from the device and uses the corresponding .ini le when generating the FW image. mlxburn searches for the les in the same directory of the FW release. When mlxburn is used to generate an image le, or when no corresponding parameter-set le is found, the user should explicitly specify which parameter-set le to use.
+
+To produce an image le the user needs to provide the option '-wrimage &lt;target le&gt;'. To actually burn the image to the Flash/EEPROM attached to an NVIDIA adapter or switch device, the user needs to specify the option '-dev &lt;mst device&gt;' (see the synopsis section below).
+
+If run in burning mode, mlxburn auto-detects the rmware parameter-set with which the device was previously burnt. It locates and uses this parameter-set le to generate the appropriate image for the device (by merging the FW release with the specic parameterset required).
+
+To inhibit image generation, the '-image &lt;pre-generated-image-le&gt;' should be used. It instructs mlxburn to use the given le for burning the device.
+
+## mlxburn Synopsis
+
+```
+#mlxburn [-h][-v] <-dev mst-device|-wrimage fw-image> <-fw mellanox-fw-file|-image fw-image|-img_dir img_direcory|-fw_dir fw_dir> [-conf fw-conf-file][-nofs][-nofs_img][-striped_image][-format BINARY|IMAGE] [-dev_type device type] [-exp_rom <exp_rom_file>][-exp_rom_dir <exp_rom_dir>] [-force][-conf_dir <conf_dir>] [-gb_bin_file <gb_bin_file>] [-fwver][-vpd][-vpd_rw][-vpd_prog_rw <rw-keywordsfile>] [-vpd_set_keyword <keyword-assignment>] [-set_pxe_en <(port1|port2)=(enable|disable)>] [-prof_file <profiles file>] [query] [-conf_dir_list <dir1,dir2,...,dirn>] [-noencrypt]
+```
+
+Note: The '-fwver' ag is not supported in Connect-IB, Switch-IB, ConnectX-4, and ConnectX-5 devices.
+
+where:
+
+| -dev_type <mellanox- device-number>   | mlxburn must know the device type in order to work properly. Use thisag if device type auto-detection fails. Example: -dev_type 23108 Supported NVIDIA device types: HCAs/NICs: 25408, 25418, 26418, 26428, 25448, 26448, 26468, 26478, 25458, 26458, 26438, 26488, 4099, 4103,   |
+|---------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+
+|                                     | 4113, 4115, 4117, 4119, 4121, 41680, 41681, 41682. Switches: 48436, 48437, 48438, 51000, 52000, 52100, 53000, 53100.                                                                                                                                                                                                                                                                                                                                                                                         |
+|-------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -fw <mellanox-fw-le>                | Specify NVIDIA FW released Firmware File to use (le extension is .mlx)                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| -conf <parameter-set- le>           | FW conguration le (.ini). Needed when generating image (not using -dev ag) or if conguration auto detection fails.                                                                                                                                                                                                                                                                                                                                                                                           |
+| -conf_dir <dir>                     | When specied, the auto detected conguration les will be looked for in the given directory, instead of in the rmware le directory. Applicable for burn operation.                                                                                                                                                                                                                                                                                                                                             |
+| -gb_bin_le <gb_bin_le>              | Integrate the given gearbox binary le to the FW image.                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| -dev <mst-dev>                      | Burn the image using the given mst device                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -exp_rom <exp-rom- le>              | Integrate the given expansion rom le to the FW image. The given le may be in .img or bin/.rom (raw binary) format. If the exp-rom-le is set to "AUTO", expansion rom le is auto detected from the les rom in the exp_rom_dir (see below). NOTE: Exp rom auto detection is done for devices that are already burned with an exp-rom image. If "-exp_rom AUTO" is specied for a device with no exp- rom, it would be burnt with no exp rom. To add exp-rom to a device, manually supply the exp rom le to use. |
+| -exp_rom_dir <exp_rom_dir>          | The directory in which to look for expansion rom le when "- exp_rom AUTO" is specied. By default, exp-rom les are searched in <fw le directory>/exp_rom/*                                                                                                                                                                                                                                                                                                                                                    |
+| -force                              | None interactive mode. Assume "yes" for all user questions.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -format <BINARY&#124;IMAGE>         | Specify which image format to use. Can be specied only with the -wrimage ag. Default is BINARY.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| -fw_dir <dir>                       | When specied, the auto detected fw les will be looked for in the given directory. Applicable for burn operation.                                                                                                                                                                                                                                                                                                                                                                                             |
+| -conf_dir_list <dir1,dir2,...,dirn> | When specied, the auto detected conguration les will be looked for in the given directories, instead of in the rmware le directory. Applicable for burn operation.                                                                                                                                                                                                                                                                                                                                           |
+
+| -fwver                               | When a device is given: Display current loaded rmware version. When a FW le is given (-fw ag): Display the le FW version. Note: The '-fwver'ag is not supported in Connect-IB devices.                                                                                                                                                                                                                                                                                                                                                         |
+|--------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -h                                   | Display a short help text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -image <fw-image-le>                 | Do not generate image. Use the given fw image instead                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -img_dir <image directory>           | Do not generate image. Select the image to burn from the *.bin in the given directory                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -nofs                                | When specied, burn process will not be failsafe.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -nofs_img                            | When specied, generated image will not be failsafe, and burn process will not be failsafe                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -striped_image                       | When specied, generated image will be in striped format, and will indicate that the image is in striped format when queried.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -query                               | Query the HCA/Switch device for rmware details, e.g. Firmware Version, GUIDs, etc. In addition to the above ags, Mlxburn can also accept the following ags/options, which are passed to the underlying burning tool: -banks -use_image_ps -skip_is -mac(s) -guid(s) -sysguid -vsd -ndesc -bsn -pe_i2c -se_i2c -is3_i2c -no -uid(s) -log -blank_guids -ash_params -allow_psid_change -no_ash_verify -use_image_rom -override_cache_replacement -use_image_guids See the int tool documentation for HCA/4th gen switches/Bridge burning options. |
+| -v                                   | Print version info and exit                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -V <INFORM&#124;WARNING&#124;DE BUG> | Set verbosity level. Default is WARNING                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -vpd 1,2                             | Display the read only section of the PCI VPD (Vital Product Data) of the given device                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -vpd_rw 1,2                          | (on Linux only) : Display also the read/write section of the PCI VPD of the given device.                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+
+| -wrimage <fw-image- le>       | Write the image to the given le.   |
+|-------------------------------|------------------------------------|
+| -s, --i2c-secondary <address> | Change the I2C secondary address.  |
+
+Note 1. The VPD query may not be enabled on certain board types. Also, VPD operations are available only for devices with a PCI interface.
+
+Note 2. Running multiple VPD access commands in parallel on the same device, by mlxburn or any other VPD access tool, may cause the commands to fail. VPD access commands should be run one at a time.
+
+## Connect-IB, Switch-IB, Switch-IB 2, NVIDIA Spectrum, ConnectX-4, and ConnectX-4 Lx Initial Burning Options
+
+The following options are relevant when generating an image for initial burning. The image contains the VPD and the GUIDs that are in a read-only area on ash.
+
+```
+[ -vpd_r_file <vpd_r_file>] [ -base_guid <GUID>]
+```
+
+## where:
+
+| -vpd_r_le <vpd_r_le>   | Embed the given VPD Read-Only section in the generated image. The vpd_r_le should contain the vpd read only section and the rst dword of the vpd writeable section. The le is in binary format, and its size must be a multiple of 4 bytes. Please refer to PCI base spec for VPD structure info.                          |
+|------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -base_guid <GUID>      | Set the given GUID as the image base GUID. The base GUID is used to derive GUIDs and MACs for the HCA ports. It is assumed that 16 GUIDs (base_guid to base_guid + 15) are reserved for the card. Note: On ConnectX-4/ConnectX-4 Lx/ConnectX-5/ConnectX-5 Ex, only GUIDs will be derived according to the HCA conguration. |
+| -base_mac <MAC>        | Set the given MAC as the image base MAC. The base MAC is used to derive MACs for the HCA ports according to the device conguration (ConnectX-4/ConnectX-4 Lx/ConnectX-5/ConnectX-5 Ex).                                                                                                                                    |
+| -vsd <string>          | Write this string, of up to 208 characters, to VSD section.                                                                                                                                                                                                                                                                |
+
+## Additional mlxburn Options
+
+The following is a list of additional options. Please see .mlxfwmanager - Firmware Update and Query Tool v4.18.1 for the HCA options.
+
+```
+-banks  -use_image_ps  -skip_is  -mac(s)  -guid(s) -sysguid  ndesc  -bsn  -use_image_guids  -pe_i2c  -se_i2c  -is3_i2c  -no  qq  -uid(s)  -log  -blank_guids  -flash_params  -allow_psid_change  -no_flash_verify  -use_image_rom
+```
+
+```
+-override_cache_replacement  -ocr  -ignore_dev_data  -use_dev_rom -no_fw_ctrl
+```
+
+<!-- image -->
+
+## Note
+
+The arguments of the -guids and -macs ags must be provided within quotation marks; for example, mlxburn -macs '0002c900001 0002c900002'.
+
+## Examples of mlxburn Usage
+
+## Host Channel Adapter Examples
+
+To update rmware on an MT25408 ConnectX adapter device with the conguration le (.ini) auto-detected, enter:
+
+```
+# mlxburn -fw ./fw-ConnectX3-rel.mlx -dev /dev/mst/mt4099_pci_cr0
+```
+
+To generate a failsafe image le for the same adapter above without burning, enter:
+
+```
+# mlxburn -fw ./fw-ConnectX3-rel.mlx -conf ./MCX354A-FCB_A2-
+```
+
+```
+A5.ini -wrimage ./fw4099 .bin
+```
+
+To update rmware on the same adapter above with the conguration le (.ini) explicitly specied, enter:
+
+```
+# mlxburn -fw ./fw-ConnectX3-rel.mlx -dev /dev/mst/mt4099_pci_cr0 -conf ./CX354A-FCB_A2- A5.ini
+```
+
+## ConnectX-5 Examples
+
+To generate a failsafe image le for ConnectX-5 device without burning, enter:
+
+# mlxburn -fw FW/fw-ConnectX-5.mlx -conf FW/CX515A-CCA\_Ax.ini -wrimage fwConnectX-5-CX515A- CCA\_Ax.bin -base\_guid 0x002c90330123e00
+
+To update rmware on a ConnectX-5 device, enter:
+
+```
+# mlxburn -i fw-ConnectX5 /dev/mst/mt4115_pciconf0
+```
+
+## ConnectX-4 Examples
+
+To generate a failsafe image le for ConnectX-4 device without burning, enter:
+
+```
+.mlx -conf FW/MCX456A-ECA_Ax.ini -
+```
+
+```
+# mlxburn -fw FW/fw-ConnectX4 wrimage fw-ConnectX4 -MCX- 456A-ECA_Ax.bin -base_guid
+```
+
+```
+-CX515A-CCA_Ax.bin -d
+```
+
+To update rmware on a ConnectX-4 device, enter:
+
+```
+# mlxburn -i fw-ConnectX4 /dev/mst/mt4113_pciconf0
+```
+
+```
+-MCX456A-ECA_Ax.bin -d
+```
+
+## ConnectX-4 Lx Examples
+
+To generate a failsafe image le for ConnectX-4 Lx device without burning, enter:
+
+```
+# mlxburn -fw FW/fw-ConnectX4Lx.mlx -conf FW/MCX4131A-GCA_Ax.ini -wrimage fw-ConnectX-4LX- MCX4131A-GCA_Ax.bim -base_guid 0xe41d2d0300ab2a4e -base_mac 0000e41d2dab2a4e
+```
+
+To update rmware on a ConnectX-4 Lx device, enter:
+
+```
+# mlxburn -i fw-ConnectX-4LX-MCX4131A-GCA_Ax.bim -d /dev/mst/mt4117_pciconf0
+```
+
+## Connect-IB Examples
+
+To generate a failsafe image le for Connect-IB device without burning, enter:
+
+```
+# mlxburn -fw FW/fw-ConnectIB.mlx -c FW/MCB194A-FCA_A1.ini -wrimage fwConnectIB-MCB194A- FCA_A1.bin -base_guid 0x0002c903002ef500
+```
+
+To update rmware on a Connect-IB device, enter:
+
+```
+# mlxburn -i fw-ConnectIB-MCB194A-FCA_A1.bin -d
+```
+
+```
+/dev/mst/mt4113_pciconf0
+```
+
+## SwitchX Switch Examples
+
+Burn an MT51000 switch system using the In-Band access method:
+
+```
+# mlxburn -dev /dev/mst/SW_MT51000_000002c900002100_lid-0x000E -fw ./fw-sx.mlx
+```
+
+Generate an MT51000 image and perform an In-Band update of the device with LID 0xE:
+
+```
+# mlxburn -dev lid0x000E -fw ./fw-sx.mlx
+```
+
+Generate and burn a new MT51000 via I2C:
+
+Set the I2C network to access the SwitchX switch.
+
+```
+# mlxi2c -d /dev/mst/mtusb1 p SX
+```
+
+Burn the new image (the ash is still blank) specifying the Node GUID, system GUID, base MAC and Switch MAC. Note that 4 guids (in quotes) should be specied as an argument to the -guids ag. The 2 middle GUIDs are ignored by SwitchX and should be set to 0.
+
+```
+# mlxburn -d /dev/mst/mtusb1 -fw ./fw-sx.mlx -conf MSX6025F_A1.ini -guids "000002c900002100 0 0 000002c900002100" -macs "0002c9002100 0002c9002101" -nofs
+```
+
+## NVIDIA Spectrum Examples
+
+To generate a failsafe image le for a NVIDIA Spectrum device without burning, enter:
+
+mlxburn -fw FW/fw-SwitchEN.mlx -c FW/MSN2700-Cxxx\_Ax.ini -wrimage fw-SpectrumMSN2700-Cxxx-\_Ax.bin -base\_guid e41d2d030045a240 -base\_mac 0000e41d2d45a240
+
+To update rmware on a Spectrum device, enter:
+
+```
+mlxburn -i fw-Spectrum-MSN2700-Cxxx_Ax.bin -d /dev/mst/mt52100_pciconf0
+```
+
+## Switch-IB Examples
+
+To generate a failsafe image le for a Switch-IB device without burning, enter:
+
+```
+mlxburn -fw FW/fw-SwitchIB.mlx -c FW/MSB7700-E_Ax.ini -wrimage
+```
+
+fw-SwitchIB-MSB7700-E\_Ax.bin - base\_guid 0x0002c903002ef500
+
+To update rmware on a Switch-IB device, enter:
+
+```
+mlxburn -i fw-SwitchIB-MSB7700-E_Ax.bin -d /dev/mst/SW_MT52000_000011111101a24c_lid-0x0006 ,mlx4_0, 1
+```
+
+Switch-IB 2 Examples
+
+To generate a failsafe image le for a Switch-IB 2 device without burning, enter:
+
+```
+mlxburn -fw FW/fw-SwitchIB2 .mlx -c FW/MSB7800-Exxx_Ax.ini wrimage fw-SwitchIB2 - MSB7800- Exxx_Ax.bin -base_guid
+```
+
+## 7cfe900300a5a620
+
+To update rmware on a Switch-IB 2 device, enter:
+
+```
+- MSB7800-Exxx_Ax.bin -d
+```
+
+```
+mlxburn -i fw-SwitchIB2 /dev/mst/mt53000_pciconf0
+```
+
+## Exit Return Values
+
+The following exit values are returned:
+
+- 0 - successful completion
+- &gt;0 - an error occurred
+
+## mlxfwreset - Loading Firmware on 5th Generation Devices Tool
+
+The mlxfwreset tool enables the user to load updated rmware on a NIC/switch without having to reboot the machine. The mlxfwreset tool supports 5 th  Generation (Group II) HCAs and allows a smooth rmware upgrade.
+
+<!-- image -->
+
+## Note
+
+This feature is supported if either reset type 3 (ARM RESET), which is the default starting from this version, or 4 (ARM SHUT DOWN), and reset level 1 (IMMEDIATE RESET) are supported.
+
+## Tool Requirements
+
+- Access to device through PCI conguration cycles
+- Supported OSs: FreeBSD, Linux, Windows
+
+## Query Command
+
+```
+mlxfwreset -d <device> query
+```
+
+## Reset Command
+
+```
+mlxfwreset -d <device> reset-[y] [--level < 0 , 3 , 4 >] [--type < 0 .. 2 >] [--sync < 0 , 1 >] [-s] [-m]
+```
+
+## mlxfwreset Synopsis
+
+Where:
+
+| q&#124;query              | Query supported reset level/type/sync.         | N/A for switch devices.   |
+|---------------------------|------------------------------------------------|---------------------------|
+| r&#124;reset              | Execute reset.                                 | -                         |
+| reset_fsm_register        | Reset the multi-host synchronization register. | -                         |
+| -d&#124;--device <device> | Device to work with.                           | -                         |
+| -l&#124;--level <0,1,3,4> | Run reset with the specied reset-level.        | N/A for switch devices.   |
+| -t&#124;--type <0..4>     | Run reset with the specied reset-type.         | N/A for switch devices.   |
+| --sync <0,1>              | Run reset with the specied reset-sync.         | N/A for switch devices.   |
+| -y&#124;--yes             | Answer 'yes' on prompt.                        | -                         |
+
+| -m&#124;--mst_ags MST_FLAGS   | Provide mst ags to be used when invoking mst restart step. For example: --mst_ags="- with_fpga".   | This option is support ed in Linux OSes only. N/A for switch devices.   |
+|-------------------------------|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| -s&#124;--skip_driver         | Skip driver start/stop stage (driver must be stopped manually).                                    | N/A for switch devices.                                                 |
+| -v&#124;--version             | Print tool version.                                                                                | -                                                                       |
+| -h&#124;--help                | Show help message and exit.                                                                        | -                                                                       |
+
+## Reset Levels and Types
+
+Reset levels and types depend on the extent of the changes introduced when updating the device's rmware. The tool will display the supported reset levels and types that will ensure the loading of the new rmware. Those reset levels and types are:
+
+- Reset-levels:
+- 0: Driver, PCI link, network link will remain up ("live-Patch")
+- 1: Only ARM side will not remain up ("Immediate reset")
+- 3: Driver restart and PCI reset
+- 4: Warm Reboot
+- Reset-types (relevant only for reset-levels 1, 3, 4):
+- 0: Full chip reset
+- 1: Phy-less reset ("port-alive" - network link will remain up) - Not Suppported
+- 2: NIC only reset (for SoC devices)
+- 3: ARM only reset
+
+<!-- image -->
+
+## Note
+
+The exact reset-level and reset-types needed to load new the rmware may dier as they depend on the dierence between the running rmware and the rmware we are upgrading to.
+
+## Reset Sync
+
+- Reset-sync indicates who is responsible for the synchronization mechanism between the hosts on the Multi-Host setup (relevant only for reset-level 3):
+- 0: Tool is the owner
+- 1: Driver is the owner
+
+## mlxfwreset for Switch Devices
+
+Running mlxfwreset on a switch device is done in the same form as running mlxfwreset on a NIC. The only dierence is that there are no level, types or sync parameters.
+
+## mlxfwreset for Multi-Host NICs
+
+Running mlxfwreset on a Multi-Host setup enables you to choose one of the supported reset-sync. To check which reset-sync are supported on your device, run the query command prior to the reset command.
+
+- When running reset with reset-sync "0" ("tool is the owner"), the tool must be ran simultaneously on all the hosts. Note that a time-out of 3 minutes is expected for all the hosts until they join the reset process.
+- When running reset with reset-sync "1" ("driver is the owner"), the tool must be ran on a single host.
+- Note
+
+<!-- image -->
+
+reset-sync "1" ("driver is the owner") is supported only when the rmware and all the drivers on all the hosts support it.
+
+## mlxfwreset for SmartNICs
+
+Running mlxfwreset on a SmartNIC device is identical to running mlxfwreset on a MultiHost setup while the integrated Arm is considered as one of the hosts.
+
+The procedure on a SmartNIC device is to run mlxfwreset rst from the integrated Arm and then from all other hosts.
+
+<!-- image -->
+
+## Note
+
+Depending on the reset-type, the integrated Arm might get reset. In case Arm is reset, the mlxfwreset on the host will wait for the Arm to complete the reboot process.
+
+## mlxfwreset after Changing Congurations using mlxcong
+
+Some conguration changes require PCI rescan by the user, in this case, mlxfwreset will print the following warning message:
+
+```
+"-W- PCI rescan is required after device reset."
+```
+
+## Examples of mlxfwreset Usage
+
+To query the default and supported options to reset a device, run:
+
+```
+# mlxfwreset -d /dev/mst/mt4113_pciconf0 query
+```
+
+Example:
+
+```
+Reset-levels: 0 : Driver, PCI link, network link will remain up ( "live-Patch" )  -Not Supported 1 : Only ARM side will not remain up ( "Immediate reset" ).         -Not Supported 3 : Driver restart and PCI reset -Supported     ( default ) 4 : Warm Reboot -Supported Reset-types (relevant only for reset-levels 1 , 3 , 4 ): 0 : Full chip reset -Supported     ( default ) 1 : Phy-less reset ( "port-alive" - network link will remain up)   -Not Supported 2 : NIC only reset ( for SoC devices)                              Not Supported 3 : ARM only reset -Not Supported 4 : ARM OS shut down -Not Supported Reset-sync (relevant only for reset-level 3 ): 0 : Tool is the owner -Supported     ( default ) 1 : Driver is the owner -Supported In the new mlxfwreset for BF2 and BF3, sync1 is the default . Sync0 is not supported.
+```
+
+To reset the device in order to load the new rmware, run:
+
+Or:
+
+mlxfwreset -d /dev/mst/mt53100\_pciconf0 reset -y
+
+## Example
+
+3 : Driver restart and PCI reset Continue with reset?[y/N] y -I- Stopping Driver              -Done -I- Sending Reset Command To Fw  -Done -I- Resetting PCI                -Done -I- Starting Driver              -Done -I- Restarting MST               -Done -I- FW was loaded successfully.
+
+To reset a device with a specic reset level to load new rmware, run:
+
+# mlxfwreset -d /dev/mst/mt4113\_pciconf0 -l 4
+
+## Example
+
+Requested reset level for device, /dev/mst/mt4113\_pciconf0: 4 : Warm Reboot Continue with reset?[y/N] y -I- Sending reboot command to machine
+
+```
+reset
+```
+
+## # mlxfwreset -d /dev/mst/mt4113\_pciconf0 reset
+
+## mlxfwreset Limitations
+
+The following are the limitations of mlxfwreset:
+
+- Executing a reset-level or reset-type or reset-sync that is not supported (as shown in the query command) will yield an error
+- When burning rmware with int/mlxburn at the end of the burn the following message is displayed:
+- -I- To load new FW run mlxfwreset or reboot machine.
+
+If this message is not displayed, a reboot is required to load a new rmware.
+
+- On an old rmware, after a successful reset execution, attempting to query or reset again will yield an error as the load new rmware command was already sent to the rmware.
+- In case mlxfwreset exits with error after the 'Stopping driver' step and before the 'Starting driver' step, the driver will remain down. The user should start the driver manually in this case.
+- mlxfwreset for switch devices does not work over InniBand or remote connection.
+
+## mlxphyburn - Burning Tool for Externally Managed PHY
+
+Mlxphyburn tool allows the user to burn rmware of an externally managed PHY. The tool burns and veries a pre-compiled binary PHY rmware image on the PHY's ash. It is supported only on Linux.
+
+## Tool Requirements
+
+- ConnectX-3/ConnectX-3 Pro with an externally managed PHY
+- A device that has access to the PHY ash module
+- MLNX\_OFED driver (if installed) must be down
+- Access to the device through the PCI interface (pciconf/pci\_cr)
+
+- Firmware version that supports access to an externally managed PHY
+- Version 2\_33\_5000 and above
+
+## mlxphyburn Synopsis
+
+```
+# mlxphyburn [-d <device>] [-i Phy_fw_image] b[urn]|q[uery]
+```
+
+## where:
+
+| -d&#124;--dev <device>       | Device which has access to the PHY.       |
+|------------------------------|-------------------------------------------|
+| -i&#124;--img <PHY_fw_image> | PHY rmware image.                         |
+| -v&#124;--version            | Display version info.                     |
+| -h&#124;--help               | Display help message.                     |
+| b[urn]                       | Burn given PHY image on the device's PHY. |
+| q[uery]                      | Query PHY FW on device.                   |
+
+<!-- image -->
+
+## Note
+
+If no device is specied, mlxphyburn will attempt to burn the PHY rmware image on all mst devices on the machine.
+
+## Examples of mlxphyburn Usage
+
+Burn Example
+
+```
+# mlxphyburn -d /dev/mst/mt4099_pciconf0 -i Firmware_1. 37 .10_N32722.cld burn -I- attempting to burn PHY Fw on device: /dev/mst/mt4099_pciconf0 -I- Burning...(Process might take a few minutes)
+```
+
+- -I- Device burned and verified.
+
+## Query Example
+
+```
+# mlxphyburn -d /dev/mst/mt4099_pciconf0 q -I- Querying device: /dev/mst/mt4099_pciconf0 Flash Type   : Atmel AT25DF041A FW version   : 1.37 Image ID     : 1.37 . 10 InterfaceMasters N32722 Apr 14 , 2014 12 : 21 : 00 Image ROM ID : 0
+```
+
+## mlx\_fpga - Burning and Debugging Tool for NVIDIA Devices with FPGA
+
+<!-- image -->
+
+## Note
+
+The mlx\_fpga utility will be deprecated as of MFT v4.18.0.
+
+mlx\_fpga tool allows the user to burn and update a new FPGA image on NVIDIA Innova ™ adapter cards. For instructions on how to burn, please refer to Burning the FPGA's Flash Device using the mlx\_fpga Burning Tool.
+
+The tool also enables the user to read/write individual registers in the FPGA conguration space.
+
+## Tool Requirements
+
+- An Innova IPsec 4 Lx EN / Innova Flex 4 Lx EN adapter card with an FPGA device
+- For Innova IPsec 4 Lx EN: Load the mlx5\_fpga\_tools module
+
+- For Innova Flex 4 Lx EN: Load the mlx\_accel\_tools module
+
+Note: The module is included in the Innova driver which is supplied for this product line only, and available through the Support.
+
+- Start mst service with the fpga lookup ag (mst start --with\_fpga)
+
+## mlx\_fpga Synopsis
+
+where:
+
+| -d&#124;--device <device>         | FPGA mst device interface                                     |
+|-----------------------------------|---------------------------------------------------------------|
+| -v&#124;--version                 | Display version info                                          |
+| -h&#124;--help                    | Display help message                                          |
+| -f&#124;--force                   | Non-interactive mode, answer yes to all questions             |
+| r &#124;read <addr>               | Read debug register in address                                |
+| w &#124;write <addr> <data>       | Write data to debug register in address                       |
+| b &#124;burn <image le/s>         | Burn the image on the ash                                     |
+| l &#124;load                      | Load image from ash (--factory - load image from factory ash) |
+| clear_semaphore                   | Unlock ash controller semaphore                               |
+| reset                             | Reset ash controller (--gw) or FPGA (--fpga)                  |
+| q &#124;query                     | Query general FPGA information                                |
+| set_fw_mgmt <disable&#124;enable> | Disable/Enable FPGA management by the Firmware                |
+
+## Examples of mlx\_fpga Usage
+
+## Adding FPGA mst Device Interface
+
+For Innova IPsec 4 Lx EN: Load the mlx5\_fpga\_tools module.
+
+```
+# modprobe mlx5_fpga_tools
+```
+
+```
+# mst start --with_fpga
+```
+
+```
+# mst status MST modules: ------------MST PCI module is not loaded MST PCI configuration module is not loaded MST devices: ------------No MST devices were found nor MST modules were loaded. You may need to run 'mst start' to load MST modules. FPGA devices: -------------------/dev/mst/mt4117_pciconf0_fpga_i2c /dev/mst/mt4117_pciconf1_fpga_rdma1
+```
+
+Note: In the last line, it is recommended to use the RDMA device as it is faster. I2C is used for recovery purposes when RDMA is not functional.
+
+For Innova Flex 4 Lx EN: Load the mlx\_accel\_tools module.
+
+```
+# modprobe mlx_accel_tools # mst start --with_fpga # mst status MST modules: ------------MST PCI module is not loaded MST PCI configuration module is not loaded MST devices: ------------No MST devices were found nor MST modules were loaded. You may need to run 'mst start' to load MST modules. FPGA devices: -------------------/dev/mst/mt4117_pciconf0_fpga_i2c /dev/mst/mt4117_pciconf1_fpga_rdma
+```
+
+Note: In the last line, it is recommended to use the RDMA device as it is faster. I2C is used for recovery purposes when RDMA is not functional.
+
+For recovery only, where modules are broken or missing.
+
+```
+# mst start --with_fpga_fw_access Starting MST (Mellanox Software Tools) driver set Loading MST PCI module - Success Loading MST PCI configuration module - Success Create devices Unloading MST PCI module (unused) - Success # mst status MST modules: ------------MST PCI module is not loaded MST PCI configuration module loaded MST devices: ------------/dev/mst/mt4117_pciconf0         - PCI configuration cycles access. domain:bus:dev.fn

@@ -1,0 +1,480 @@
+= Do you want to continue ? (y/n) [n] : y Sending access register...
+```
+
+## mlxlink Utility
+
+The mlxlink tool is used to check and debug link status and related issues. The tool can be used on dierent links and cables (passive, active, transceiver and backplane).
+
+## Note
+
+- In order for mlxlink to function properly, make sure to update the rmware version to the latest version.
+
+- mlxlink is intended for advanced users with appropriate technical background.
+- Do not use mlxlink to disable the port connecting between the host and the unmanaged switch using ('--port\_state dn') ag.
+- mlxlink errors, warnings and notes are printed on stderr console.
+- Setting the speeds (50GbE, 100GbE and 200GbE) for the new devices (NVIDIA ConnectX-6 and above, NVIDIA Quantum switches and above) requires specifying the number of lanes for the speed: mlxlink -d &lt;dev&gt; --speeds [50G\_2X | 50G\_1X | 100G\_2X | 100G\_4X | 200G\_4X ].
+- In ConnectX-7 and later cards, conguring the loopback can be applied when the link is fully down (not in polling state).
+
+## mlxlink Usage
+
+To run mlxlink:
+
+mlxlink [OPTIONS]
+
+where:
+
+Options:
+
+| -h &#124;--help               | Display help message.                                                    |
+|-------------------------------|--------------------------------------------------------------------------|
+| -v &#124;--version            | Display version info.                                                    |
+| -d &#124;--device <device>    | Perform operation for a specied mst device                               |
+| -p &#124;--port <port_number> | Port Number                                                              |
+| --port_type <port_type>       | Port Type [NETWORK(Default)/PCIE/OOB]                                    |
+| --depth <depth>               | Depth level of the DUT of some hierarchy (valid for PCIe port type only) |
+
+| --pcie_index <pcie_index>   | PCIe index number (Internal domain index) (valid for PCIe port type only)   |
+|-----------------------------|-----------------------------------------------------------------------------|
+| --node <node>               | The node within each depth (valid for PCIe port type only)                  |
+| --json                      | Print the output in JSON format                                             |
+
+## Queries:
+
+| --show_links                    | Show valid PCIe links (valid for PCIe port type only)                                                   |
+|---------------------------------|---------------------------------------------------------------------------------------------------------|
+| -m &#124;--show_module          | Show Module Info                                                                                        |
+| -c &#124;--show_counters        | Show Physical Counters and BER Info                                                                     |
+| -e &#124;--show_eye             | Show Eye Opening Info                                                                                   |
+| --show_fec                      | Show FEC Capabilities                                                                                   |
+| --show_serdes_tx                | Show Transmitter Info                                                                                   |
+| --show_tx_group_map <group_num> | Display all label ports mapped to group <group_num> (for NVIDIA Spectrum-2 and NVIDIA Quantum devices). |
+| --show_device                   | General Device Info                                                                                     |
+| --show_ber_monitor              | Show BER Monitor Info. Note: Theag is not supported in HCAs.                                            |
+| --show_external_phy             | Show External PHY Info Note: Theag is supported in NVIDIA Spectrum switch systems only.                 |
+
+## Commands:
+
+| -a &#124;--port_state <port_state>   | -a &#124;--port_state <port_state>   | Congure Port State [UP(up)/DN(down)/TG(toggle)]                                                                                                                                  |
+|--------------------------------------|--------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -s &#124;--speeds <speeds>           | -s &#124;--speeds <speeds>           | Congure Speeds [speed1,speed2,...]                                                                                                                                               |
+|                                      | --link_mode_force                    | Congure Link Mode Force (Disable AN)                                                                                                                                             |
+| -l &#124;--loopback <loopback>       | -l &#124;--loopback <loopback>       | Congure Loopback Mode [NO(no loopback)/RM(phy remote Rx-to-Tx loopback)/PH(internal phy Tx-to-Rx loopback)/EX(external loopback connector needed)/LL(link layer local loopback)] |
+| -k &#124;--fec <fec_override>        | -k &#124;--fec <fec_override>        | Congure FEC [AU(Auto)/NF(No- FEC)/FC(FireCode FEC)/ RS(RS-FEC)]/LL(LL-                                                                                                           |
+
+|                            |                                     | RS-FEC)/DF-RS(Interleaved_RS-FEC)/DF- LL(Interleaved_LL_RS-FEC)]                                                                                                      |
+|----------------------------|-------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|                            | --fec_speed <fec_speed>             | Speed to Congure FEC [100G/50G/25G/...] (Default is Active Speed)                                                                                                     |
+| --serdes_tx <params>       | --serdes_tx <params>                | Congure Transmitter Parameters [polarity,ob_tap0,...]                                                                                                                 |
+|                            | --serdes_tx_lane <transmitter_lane> | Transmitter Lane to Set (Optional - Default All Lanes)                                                                                                                |
+|                            | --database                          | Save Transmitter Conguration for Current Speed Permanently (Optional)                                                                                                 |
+|                            | --tx_params_override                | Set the parameters according to Data Base only, otherwise it will be set according to the best possible conguration chosen by the system (e.g. KR-startup) (Optional) |
+| --tx_group_map <group_num> | --tx_group_map <group_num>          | Map ports to group <group_num> (for NVIDIA Spectrum-2 and NVIDIA Quantum devices)                                                                                     |
+|                            | --ports <ports>                     | Ports to be mapped [1,2,3,4..]                                                                                                                                        |
+| --test_mode <prbs_mode>    | --test_mode <prbs_mode>             | Physical Test Mode Conguration [EN(enable)/DS(disable)/TU(perform tuning)]                                                                                            |
+|                            | --rx_prbs <rx_prbs_mode>            | RX PRBS Mode [PRBS31(Default)/PRBS7/...] (Optional - Default PRBS31)                                                                                                  |
+|                            | --tx_prbs <tx_prbs_mode>            | TX PRBS Mode [PRBS31(Default)/PRBS7/...] (Optional - Default PRBS31)                                                                                                  |
+|                            | --rx_rate <rx_lane_rate>            | RX Lane Rate [EDR(Default)/25G/10G/...] (Optional - Default 25G)                                                                                                      |
+|                            | --tx_rate <tx_lane_rate>            | TX Lane Rate [EDR(Default)/25G/10G/...] (Optional - Default 25G)                                                                                                      |
+|                            | --invert_tx_polarity                | PRBS TX polarity inversion (Optional - Default No Inversion)                                                                                                          |
+|                            | --invert_rx_polarity                | PRBS RX polarity inversion (Optional - Default No Inversion)                                                                                                          |
+|                            | --lanes                             | PRBS lanes to set (one or more lane separated by comma)[0,1,2,...] Optional: Default all lanes                                                                        |
+
+| -b &#124;--ber_collect <csv_le>   | -b &#124;--ber_collect <csv_le>                     | -b &#124;--ber_collect <csv_le>                     | -b &#124;--ber_collect <csv_le>                     | Port Extended Information Collection [CSV File]                                           |
+|-----------------------------------|-----------------------------------------------------|-----------------------------------------------------|-----------------------------------------------------|-------------------------------------------------------------------------------------------|
+| --amber_collect <csv_le>          | --amber_collect <csv_le>                            | --amber_collect <csv_le>                            | --amber_collect <csv_le>                            | AmBER Port Extended Information Collection For 16nm Products and Later [CSV File]         |
+| --ber_limit <limit_criteria>      | --ber_limit <limit_criteria>                        | --ber_limit <limit_criteria>                        | --ber_limit <limit_criteria>                        | BER Limit Criteria [Nominal(Default)/Corner/Drift] (Optional - Default Nominal)           |
+|                                   | --iteration <iteration>                             | --iteration <iteration>                             | --iteration <iteration>                             | Iteration Number of BER Collection                                                        |
+| --pc                              | --pc                                                | --pc                                                | --pc                                                | Clear Counters                                                                            |
+| --set_external_phy                | --set_external_phy                                  | --set_external_phy                                  | --set_external_phy                                  | Set External PHY Note: Theag is supported in NVIDIA Spectrum switch systems only.         |
+|                                   | --twisted_pair_force_mode <twisted_pair_force_mode> | --twisted_pair_force_mode <twisted_pair_force_mode> | --twisted_pair_force_mode <twisted_pair_force_mode> | Twisted Pair Force Mode [MA(Master)/SL(Slave)]                                            |
+| --cable                           | --cable                                             | --cable                                             | --cable                                             | Perform operations on the cables                                                          |
+|                                   | --dump                                              | --dump                                              | --dump                                              | Dump cable pages in raw format                                                            |
+|                                   | --ddm                                               | --ddm                                               | --ddm                                               | Get cable Digital Diagnostic Monitoring information                                       |
+|                                   | --read                                              | --read                                              | --read                                              | Perform read operation from specic page                                                   |
+|                                   |                                                     | --length <length>                                   | --length <length>                                   | Length of data to read in bytes (Optional - Default 1 byte)                               |
+|                                   |                                                     | --page <pageNum>                                    | --page <pageNum>                                    | Specic page number to read/write                                                          |
+|                                   |                                                     | --oset <oset>                                       | --oset <oset>                                       | Specic page oset to read/write                                                            |
+|                                   | --write <bytes>                                     | --write <bytes>                                     | --write <bytes>                                     | Perform write operation with specic data (list of bytes, separated by ',')                |
+|                                   | --prbs_select <side>                                | --prbs_select <side>                                | --prbs_select <side>                                | Module PRBS test mode side selector [MEDIA, HOST]                                         |
+|                                   |                                                     | --prbs_mode <cmd>                                   | --prbs_mode <cmd>                                   | Perform PRBS test mode on the Module [EN(Enable),DS(Disable)]                             |
+|                                   |                                                     |                                                     | -- generator _pattern <pattern>                     | Set PRBS generator pattern [PRBS31(default),PRBS23,PRBS7,PRBS11,PR BS9,PRBS13,SSPR,SSPRQ] |
+
+|                      |                           | -- swap_gen erator            | Enable PAM4 MSB <-> LSB generator swapping (Optional)                                                               |
+|----------------------|---------------------------|-------------------------------|---------------------------------------------------------------------------------------------------------------------|
+|                      |                           | -- invert_ge nerator          | Enable PRBS generator inversion (Optional)                                                                          |
+|                      |                           | -- generator _lanes <lanes>   | PRBS generator lanes to set (one or more lane separated by comma)[0,1,2,3,4,5,6,7] (Optional - Default all lanes)   |
+|                      |                           | -- checker_ pattern <pattern> | Set PRBS checker pattern [PRBS31(default),PRBS23,PRBS7,PRBS11,PR BS9,PRBS13,SSPR,SSPRQ]                             |
+|                      |                           | -- swap_che cker              | Enable PAM4 MSB <-> LSB checker swapping (Optional)                                                                 |
+|                      |                           | -- invert_ch ecker            | Enable PRBS checker inversion (Optional)                                                                            |
+|                      |                           | -- checker_l anes <lanes>     | PRBS checker lanes to set (one or more lane separated by comma)[0,1,2,3,4,5,6,7] (Optional - Default all lanes)     |
+|                      |                           | -- lane_rate <rate>           | Set PRBS checker and generator lane rate [HDR(50G) (default),1.25G,SDR(2.5G),10.3125G,FDR(14G ),EDR(25G),NDR(100G)] |
+|                      | -- show_diagnostic_in fo  | -- show_diagnostic_in fo      | Show PRBS diagnostic counters information                                                                           |
+|                      | -- clear_diagnostic_in fo | -- clear_diagnostic_in fo     | Clear PRBS diagnostic counters                                                                                      |
+| --control_parameters | --control_parameters      | --control_parameters          | Show Module Control Parameters                                                                                      |
+|                      | --tx_equalization <value> | --tx_equalization <value>     | Set Module Tx Input Equalization in dB [NE(No Equalization),1,2,3,4,5,6,7,8, 9,10,11,12]                            |
+
+|                        |                        | --rx_emphasis <value>      | Set Module RX Output Emphasis in dB. for CMIS, pre-emphasis value will be set [NE(No Equalization),0.5,1,1.5,2,2.5,3,3.5,4,5,6,7]                                                                          |
+|------------------------|------------------------|----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|                        |                        | --rx_post_emphasis <value> | Set Module Rx Post Emphasis in dB [NE(No Equalization),1,2,3,4,5,6,7]                                                                                                                                      |
+|                        |                        | --rx_amplitude <value>     | Set Module Rx Output Amplitude [0(100- 400mV),1(300-600mV),2(400-800mV),3(600- 1200mV)]                                                                                                                    |
+| --margin               | --margin               | --margin                   | Read the SerDes eye margins per lane                                                                                                                                                                       |
+|                        | --measure_time <time>  | --measure_time <time>      | Measure time in seconds for single eye [10, 30, 60, 90, 120, 240, 480, 600 and 900] (Optional - Default 60 for PCIe and 30 for Network ports)                                                              |
+|                        | --eye_select <eye_sel> | --eye_select <eye_sel>     | Eye selection for PAM4 [UP, MID, DOWN, ALL] (Default ALL)                                                                                                                                                  |
+|                        | --lane <lane_index>    | --lane <lane_index>        | Run eye for specic lane index (Default all lanes)                                                                                                                                                          |
+| --rx_error_injection   | --rx_error_injection   | --rx_error_injection       | Enable the RX link deterioration                                                                                                                                                                           |
+|                        | --mixer_oset0 <value>  | --mixer_oset0 <value>      | Fine change to the center of the eye [0x0 to 0x7]                                                                                                                                                          |
+|                        | --mixer_oset1 <value>  | --mixer_oset1 <value>      | Coarse change to the center of the eye [0x0 to 0x3]                                                                                                                                                        |
+|                        | --show_mixers_oset     | --show_mixers_oset         | Show mixer oset 0 and mixer oset 1                                                                                                                                                                         |
+| --rx_fec_histogram     | --rx_fec_histogram     | --rx_fec_histogram         | Provide histogram of FEC errors. The result is divided to bins. Each bin is holding dierent number of errored bit within FEC protected block                                                               |
+|                        | --show_histogram       | --show_histogram           | Show FEC errors histogram                                                                                                                                                                                  |
+|                        | --clear_histogram      | --clear_histogram          | Clears FEC errors histograms                                                                                                                                                                               |
+| --pcie_error_injection | --pcie_error_injection | --pcie_error_injection     | Start/show PCIe error injection                                                                                                                                                                            |
+|                        | --error_type <type>    | --error_type <type>        | PCIe error type [ABORT(0),BAD_DLLP_LCRC(1),BAD_TLP_LCR C(2),BAD_TLP_ECRC(3),ERR_MSG(4),MALFOR MED_TLP(5),POISONED_TLP(6),UNEXPECTE D_CPL(7),ACS_VIOLATION(8),SURPRISE_LINK _DOWN(100),RECEIVER_ERROR(101)] |
+
+|       | --error_duration <duration>   | Error duration, depend on the error type                                           |
+|-------|-------------------------------|------------------------------------------------------------------------------------|
+|       | --injection_delay <delay>     | Delay in micro-seconds before applying the error (Optional)                        |
+|       | --error_parameters <params>   | Comma-separated parameters for selected error type (param0,param1,param2,param3)   |
+|       | --dbdf <dbdf>                 | Destination bus device function, e.g af:00.0 (Optional used for specic error type) |
+| --yes | --yes                         | Non-interactive mode, answer yes to all questions                                  |
+
+Examples:
+
+Get info of &lt;device&gt;, &lt;port\_number&gt;:
+
+```
+mlxlink -d <device> -p <port_number>
+```
+
+Get info of &lt;device&gt;, &lt;port\_number&gt; and BER Counters:
+
+```
+mlxlink -d <device> -p <port_number> -c
+```
+
+Get info of &lt;device&gt;, &lt;port\_number&gt; and Transmitter Parameters:
+
+```
+mlxlink -d <device> -p <port_number> --show_serdes_tx
+```
+
+Congure Port State:
+
+```
+mlxlink -d <device> -p <port_number> --port_state UP
+```
+
+Congure Port Speeds:
+
+mlxlink -d &lt;device&gt; -p &lt;port\_number&gt; --speeds 25G,50G,100G
+
+Congure FEC:
+
+```
+mlxlink -d <device> -p <port_number> --fec RS
+```
+
+Congure Port for Physical Test Mode:
+
+```
+mlxlink -d <device> -p <port_number> --test_mode EN (--rx_prbs PRBS31 --rx_rate 25G --tx_prbs PRBS7 --tx_rate 10G --invert_rx_polarity --invert_tx_polarity)
+```
+
+Perform PRBS Tuning:
+
+```
+mlxlink -d <device> -p <port_number> --test_mode TU
+```
+
+## Note
+
+RX and TX lane rates for new devices include the PAM4 speeds (50G\_1X and 100G\_2X).
+
+```
+eg:
+```
+
+```
+mlxlink -d <device> --test_mode EN --rx_rate [normal speeds | 50G_1X | 100G_2X] --tx_rate [normal speeds | 50G_1X | 100G_2X]
+```
+
+## Note
+
+The PRBS pattern congured in PAM4 rates is PRBSQ.
+
+Cable operations:
+
+mlxlink -d &lt;device&gt; --cable [Options]
+
+Dump cable EEPROM pages:
+
+mlxlink -d &lt;device&gt; --cable --dump
+
+Get cable DDM information:
+
+mlxlink -d &lt;device&gt; --cable --ddm
+
+Read from cable:
+
+mlxlink -d &lt;device&gt; --cable --read --page &lt;page number&gt; --offset &lt;bytes offset&gt; --length &lt;number of bytes&gt;
+
+Write to cable:
+
+```
+mlxlink -d <device> --cable --write <bytes separated by comma> --
+```
+
+page &lt;page number&gt; --offset &lt;bytes offset&gt;
+
+Congure Transmitter Parameters (on lane, to database):
+
+```
+mlxlink -d <device> -p <port_number> --serdes_tx <polar- ity>, <ob_tap0>,<ob_tap1>,<ob_tap2>,<ob_bias>,<ob_preemp_mode>, <ob_reg>,<ob_leva> (--serdes_tx_lane <lane number>) (--database)
+```
+
+Congure Transmitter Parameters for 16nm devices:
+
+```
+mlxlink -d <device> -p <port_number> --serdes_tx <pre_2_tap>, <pre_tap>,<main_tap>,<post_tap>,<ob_m2lp>,<ob_amp>
+```
+
+Getting PCIe links info:
+
+```
+mlxlink -d /dev/mst/mt41682_pciconf0 --port_type PCIE --show_links Valid PCIe Links ----------------: depth, pcie_index, node, port Link 1 : 3 , 0 , 0 , 60 Link 2 : 3 , 0 , 1 , 61 Link 3 : 3 , 0 , 2 , 62 ..
+```
+
+To query information for a specic link, the depth, pcie\_index and node for the link must be specied:
+
+```
+mlxlink -d /dev/mst/mt41682_pciconf0 --port_type PCIE --depth 3 --pcie_index 0 --node 1 --show_serdes_tx --show_eye   PCIe Operational (Enabled) Info -------------------------------Depth, pcie index, node : 3 , 0 , 1
+```
+
+```
+Link Speed Active (Enabled) : 8G-Gen 3 (16G-Gen 4 ) Link Width Active (Enabled) : 2X (16X) EYE Opening Info (PCIe) -----------------------Physical Grade : 84 , 84 Height Eye Opening [mV] : 1194 , 1194 Phase Eye Opening [psec] : 84 , 84 Serdes Tuning Transmitter Info (PCIe) -------------------------------------Serdes TX parameters            : Pol ,tap0 ,tap1 ,tap2 ,bias ,preemp_mode ,reg ,leva Lane 0 : 0 , 21 , 92 , 7 , 15 , 1 , 10 , 9 Lane 1 : 1 , 21 , 92 , 7 , 15 , 1 , 10 , 9 Lane 2 : 0 , 21 , 92 , 7 , 15 , 1 , 10 , 9 Lane 3 : 1 , 21 , 92 , 7 , 15 , 1 , 10 , 9 Lane 4 : 0 , 21 , 92 , 7 , 15 , 1 , 10 , 9 Lane 5 : 1 , 21 , 92 , 7 , 15 , 1 , 10 , 9 Lane 6 : 0 , 21 , 92 , 7 , 15 , 1 , 10 , 9 Lane 7 : 1 , 21 , 92 , 7 , 15 , 1 , 10 , 9
+```
+
+To print the output in JSON format:
+
+```
+mlxlink -d <device> --show_module --json
+```
+
+To show ports group map (for NVIDIA Quantum and NVIDIA Spectrum-2):
+
+mlxlink -d&lt;device&gt; --show\_tx\_group\_map 0
+
+To assign ports to a specic group on NVIDIA Quantum and NVIDIA Spectrum-2:
+
+```
+mlxlink -d <device> --tx_group_map 1 -ports 1 , 2 , 3 , 5 , 4 , 8 , 7 , 8 , 9 , 10 ,
+```
+
+To show histogram of FEC errors:
+
+```
+mlxlink -d /dev/mst/mt4125_pciconf0 --rx_fec_histogram --
+```
+
+show\_histogram
+
+To clear histogram:
+
+mlxlink -d /dev/mst/mt4125\_pciconf0 --rx\_fec\_histogram --clear\_histogram
+
+## Margin Scan Tool
+
+The margin scan tool is used for scanning PCIe or Network ports (in EDR\25G or HDR\PAM4 speeds).
+
+## Note
+
+If the margin scan fails with an "eye scan not completed" message, perform a reboot and run the scan again.
+
+```
+11
+```
+
+To enable the margin scan with a measure time of 10 seconds:
+
+```
+mlxlink -d <device> --port_type PCIE -margin -measure_time 10
+```
+
+To enable the margin scan for Multi-host or Socket Direct systems through:
+
+- depth, pcie\_index and node:
+- The local port (can be shown by the -show\_links command):
+
+```
+mlxlink -d <device> --port_type PCIE -depth 0 -pcie_index 1 -node 0 -margin -measure_time 30
+```
+
+```
+mlxlink -d <device> --port_type PCIE -port 1 -margin -measure_time 10
+```
+
+## RX Error Injection
+
+Allows modifying the Eye Center capability by changing the mixer\_oset0 (ne change) and mixer\_oset1 (coarse change) ags for 28nm products to produce RX errors.
+
+## Flags Usage
+
+- To change the mixers values:
+- Note
+
+```
+mlxlink -d /dev/mst/mt4117_pciconf0 --rx_error_injection --mixer_offset0 0x200 --mixer_offset1 0x305
+```
+
+Modifying mixer\_offset0 and mixer\_offset1 ags can change the Eye Center and might cause link degradation.
+
+- To query the mixers values:
+
+```
+mlxlink -d /dev/mst/mt4117_pciconf0 --rx_erro r_injection --show_mixers_offset
+```
+
+## Module PRBS Test Mode
+
+The module PRBS test mode can be performed by using the new ags under the --cable command.
+
+## Note
+
+- This feature supports Active/Optical CMIS modules only.
+- Either the media or host side can run with PRBS mode.
+- To enable the PRBS test mode, the module should be plugged in and active.
+
+## Enabling\Disabling The Module PRBS Test Mode
+
+To enable the module PRBS test mode, the side of the module should be selected using the --prbs\_select ag. After providing the --cable ag, either the HOST or the MEDIA side should be selected, so the --prbs\_mode &lt;EN\DS&gt; can be used to enable or disable the PRBS test mode process.
+
+For example, the following command will enable the PRBS test mode on the HOST side of the module:
+
+```
+mlxlink -d /dev/mst/mt53104_pciconf0 --port 3 --cable --prbs_select HOST --prbs_mode EN
+```
+
+The command above will put the HOST side of the module in PRBS test mode with default Checker and Generator parameters.
+
+The Checker and Generator parameters can be overridden while enabling the PRBS test mode according to their related ags in the help menu:
+
+```
+mlxlink -d /dev/mst/mt53104_pciconf0 --port 3 --cable --prbs_select HOST --prbs_mode EN --checker_pattern PRBS13 --invert_checker --generator_pattern PRBS31 --swap_generator --lane_rate HDR
+```
+
+To disable the PRBS test mode, the following command can be executed:
+
+```
+mlxlink -d /dev/mst/mt53104_pciconf0 --port 3 --cable --prbs_select HOST --prbs_mode DS
+```
+
+## Getting Module Information
+
+Some of the module information can be presented using the --show\_module ag.
+
+For example, the following command will present the module information for the module connected to port 1 on the switch:
+
+```
+mlxlink -d /dev/mst/mt53120_pci_cr0 --port 1 --show_module Module Info -----------
+```
+
+```
+Identifier                         : OSFP Compliance                         : IB HDR,200GBASE-SR4 Cable Technology                   : 850 nm VCSEL Cable Type                         : Optical Module (separated) OUI                                : Nvidia Vendor Name                        : NVIDIA Vendor Part Number                 : MMA4U00-HS Vendor Serial Number               : MT2134FT06348 Rev                                : A3 Wavelength [nm]                    : 850 Transfer Distance [m]              : 10 Attenuation (5g,7g,12g,25g,53g)[dB]: N/A FW Version                         : 40.55 . 0 Digital Diagnostic Monitoring      : Yes Power Class                        : 12.0 W max CDR RX                             : ON,ON,ON,ON,ON,ON,ON,ON CDR TX                             : ON,ON,ON,ON,ON,ON,ON,ON LOS Alarm                          : N/A Temperature [C]                    : 36 [-10 .. 80 ] Voltage [mV]                       : 3280 [ 3100 .. 3500 ] Bias Current [mA]                  : 7.460 , 7.490 , 7.292 , 7.348 , 7.430 , 7.200 , 7.392 , 7.300 [ 5.492 .. 8.5 ] Rx Power Current [dBm]             : 40 ,-40 ,-40 ,-40 ,-40 ,-40 ,-40 ,-40 [-13.372 .. 5.4 ] Tx Power Current [dBm]             : 0.473 , 0.477 , 0.282 , 0.434 , 0.766 , 0.645 , 0.500 , 0.500 [-11.427 .. 5.4 ] Intra-ASIC Latency [ns]            : N/A Module Datapath Latency [ns]       : N/A Round Trip Latency [ns]            : N/A SNR Media Lanes [dB]               : N/A SNR Host Lanes [dB]                : N/A IB Cable Width                     : N/A Memory Map Revision                : 64 Linear Direct Drive                : 0 Cable Breakout                     : Unspecified SMF Length                         : N/A
+```
+
+```
+MAX Power                          : 48 Cable Rx AMP                       : 1 Cable Rx Emphasis (Pre)            : 0 Cable Rx Post Emphasis             : 0 Cable Tx Equalization              : 0 Wavelength Tolerance               : 15 .0nm Module State                       : Ready state DataPath state [per lane]          : DPActivated,DPActivated,DPActivated,DPActivated,DPActivated,DPActiv Rx Output Valid [per lane]         : 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 Nominal bit rate                   : N/A Rx Power Type                      : Average power Manufacturing Date                 : 24_08_21 Active Set Host Compliance Code    : IB HDR Active Set Media Compliance Code   : 200GBASE-SR4 Error Code Response                : ConfigUndefined Module FW Fault                    : 0 DataPath FW Fault                  : 0 Tx Fault [per lane]                : 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 Tx LOS [per lane]                  : 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 Tx CDR LOL [per lane]              : 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 Rx LOS [per lane]                  : 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 Rx CDR LOL [per lane]              : 1 , 1 , 1 , 1 , 1 , 1 , 1 , 1 Tx Adaptive EQ Fault [per lane]    : 0 , 0 , 0 , 0 , 0 , 0 , 0 , 0 mlxlink -d /dev/mst/mt53104_pciconf0 --port 3 --cable --prbs_select HOST --clear_diagnostic_info
+```
+
+## PRBS Diagnostic Counters Information
+
+After performing the PRBS test mode, the module counters can be queried by using the following command:
+
+```
+mlxlink -d /dev/mst/mt53104_pciconf0 --port 3 prbs_select HOST --show_diagnostic_info
+```
+
+```
+--cable --
+```
+
+The module PRBS test mode counters can be cleared by using the following command, which will clear the diagnostic counters on the HOST side only:
+
+```
+mlxlink -d /dev/mst/mt53104_pciconf0 --port 3 --cable --prbs_select HOST --clear_diagnostic_info
+```
+
+## Module Control Parameters
+
+Some of the module parameters can be controlled by mlxlink after providing the --control\_paramenter ag, which can be executed under the --cable ag.
+
+The possible parameters can be controlled as follows:
+
+- Reading and conguring Tx Equalization
+- Reading and conguring Rx Emphasis (PreCursor &amp; PostCursor)
+- Reading and conguring Rx Amplitude
+
+## Note
+
+- To apply the changes, the link should be disabled rst.
+- After conguring a new parameter, the link should be raised again to allow the rmware to load the new conguration.
+- Cable control parameters are valid for active\optical modules only.
+
+## Querying and Conguring The Module Control Parameters
+
+To query the currently congured module control parameters, the
+
+--control\_parameters ag can be used under the --cable ag as follows:
+
+```
+mlxlink -d /dev/mst/mt53104_pciconf0 --cable --control_parameters ... Module Control Parameters -------------------------TX Equalization                 : 1dB RX Emphasis (pre)               : 2 .5dB RX Post Emphasis                : No Equalization RX Amplitude                    : 600 -1200 mV (P-P)
+```
+
+To congure the module control parameters, the following command can be executed:
+
+```
+mlxlink -d /dev/mst/mt53104_pciconf0 --cable --control_parameters --tx_equalization 2 --rx_amplitude 1
+```
+
+## Tool Usage with NIC vs. Switch (-p Flag)
+
+When using the mlxlink tool with an adapter card, notice that the "label\_port" -p ag should not be used. To address dierent ports, please use dierent MST devices.
+
+For example:
+
+To address port 1 when using ConnectX-4:
+
+```
+mlxlink -d /dev/mst/mt4115_pciconf0
+```
+
+To address port 2, use:
+
+mlxlink -d /dev/mst/mt4115\_pciconf0. 1
+
+<!-- image -->
+
+## Note
+
+- Any mlxlink command for a switch should include the " to address the specic port in the switch.
+- When working with an adapter card, if an MTUSB is used for communication with the NVIDIA NIC, to address port 2, use
+
+<!-- image -->
+
+```
+mlxlink -d /dev/mst/mt4115_pciconf0 --gvmi_address <0xAddress> .
+```
+
+## Tool Usage on NVIDIA Quantum HDR Switch Systems with Split Ports
+
+If the split port number is not provided by the ibdiagnet tool, to use mlxlink on NVIDIA Quantum HDR based switch systems split ports, run:
+
+```
+mlxlink -d lid-<LID> -p <formula>
+```
+
+Formula:
+
+In case of 2X port:
+
+- 1- port\_num

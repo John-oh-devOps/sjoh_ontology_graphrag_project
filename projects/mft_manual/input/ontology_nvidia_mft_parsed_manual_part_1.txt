@@ -1,0 +1,1075 @@
+<!-- image -->
+
+NVIDIA Firmware Tools (MFT) Documentation v4.30.0
+
+## Table of contents Table of contents
+
+| Release Notes Release Notes                                                                           |   6 |
+|-------------------------------------------------------------------------------------------------------|-----|
+| General Information General Information                                                               |   6 |
+| Dependencies Dependencies                                                                             |  10 |
+| Supported Operating Systems and Platforms Supported Operating Systems and Platforms                   |  11 |
+| Supported Flash Types Supported Flash Types                                                           |  18 |
+| Supported Interface Cards (NICs) Supported Interface Cards (NICs)                                     |  19 |
+| Supported Adapter Cards Firmware Versions Supported Adapter Cards Firmware Versions                   |  20 |
+| Supported Switch Systems Software Supported Switch Systems Software                                   |  20 |
+| Changes and New Features Changes and New Features                                                     |  21 |
+| MFT Bug Fixes in this Version MFT Bug Fixes in this Version                                           |  22 |
+| MFT Known Issues MFT Known Issues                                                                     |  23 |
+| User Manual User Manual                                                                               |  33 |
+| Access to Hardware Devices Access to Hardware Devices                                                 |  34 |
+| Compilation and Installation Compilation and Installation                                             |  38 |
+| Firmware Generation, Conguration, and Update Tools Firmware Generation, Conguration, and Update Tools |  39 |
+| mst Service mst Service                                                                               |  40 |
+| Linux Linux                                                                                           |  41 |
+| Running mst in an Environment without a Kernel Running mst in an Environment without a Kernel         |  46 |
+| Windows Windows                                                                                       |  48 |
+| FreeBSD FreeBSD                                                                                       |  50 |
+| VMware ESXi VMware ESXi                                                                               |  52 |
+| MFT Conguration MFT Conguration                                                                       |  54 |
+| mlxfwmanager - Firmware Update and Query Tool mlxfwmanager - Firmware Update and Query Tool           |  55 |
+| Updating the Device Updating the Device                                                               |  61 |
+| UPMF UPMF                                                                                             |  67 |
+
+| UPMF Generation Flow UPMF Generation Flow                                                                                             |   68 |
+|---------------------------------------------------------------------------------------------------------------------------------------|------|
+| Updating Firmware Using an UPMF Updating Firmware Using an UPMF                                                                       |   73 |
+| mlxarchive - Binary Files Compression Tool mlxarchive - Binary Files Compression Tool                                                 |   74 |
+| mlxcong - Changing Device Conguration Tool mlxcong - Changing Device Conguration Tool                                                 |   76 |
+| Examples of mlxcong Usage Examples of mlxcong Usage                                                                                   |   81 |
+| Using mlxcong Using mlxcong                                                                                                           |   85 |
+| mlxcong Commands mlxcong Commands                                                                                                     |   95 |
+| MFT Supported Congurations and Parameters MFT Supported Congurations and Parameters                                                   |  100 |
+| int - Firmware Burning Tool int - Firmware Burning Tool                                                                               |  102 |
+| Burning a Firmware Image Burning a Firmware Image                                                                                     |  110 |
+| Querying the Firmware Image Querying the Firmware Image                                                                               |  123 |
+| Verifying the Firmware Image Verifying the Firmware Image                                                                             |  125 |
+| Performing Checksum Calculation on Image/Device Performing Checksum Calculation on Image/Device                                       |  127 |
+| Managing an Expansion ROM Image Managing an Expansion ROM Image                                                                       |  127 |
+| Setting GUIDs and MACs Setting GUIDs and MACs                                                                                         |  129 |
+| Setting the VSD Setting the VSD                                                                                                       |  141 |
+| Disabling/Enabling Access to the Hardware Disabling/Enabling Access to the Hardware                                                   |  142 |
+| Flash Operations Flash Operations                                                                                                     |  145 |
+| Firmware Timestamping for Multi-Host Environment Firmware Timestamping for Multi-Host Environment                                     |  148 |
+| int/mlxburn Limitations int/mlxburn Limitations                                                                                       |  151 |
+| Secure Host Secure Host                                                                                                               |  151 |
+| Secure Firmware Update Secure Firmware Update                                                                                         |  155 |
+| Burning/Querying a Component Burning/Querying a Component                                                                             |  159 |
+| mlxburn - Firmware Image Generator and Burner mlxburn - Firmware Image Generator and Burner                                           |  160 |
+| mlxfwreset - Loading Firmware on 5th Generation Devices Tool mlxfwreset - Loading Firmware on 5th Generation Devices Tool             |  171 |
+| mlxphyburn - Burning Tool for Externally Managed PHY mlxphyburn - Burning Tool for Externally Managed PHY                             |  178 |
+| mlx_fpga - Burning and Debugging Tool for NVIDIA Devices with FPGA mlx_fpga - Burning and Debugging Tool for NVIDIA Devices with FPGA |  180 |
+| cpldupdate - Tool for Programming On-Board CPLDs on NVIDIA Devices cpldupdate - Tool for Programming On-Board CPLDs on NVIDIA Devices |  186 |
+| mstcongestion - Tool for Setting Congestion Mode and Action mstcongestion - Tool for Setting Congestion Mode and Action               |  188 |
+
+| mlxprivhost - NIC Conguration by the Host Restriction Tool (Zero mlxprivhost - NIC Conguration by the Host Restriction Tool (Zero   |   189 |
+|-------------------------------------------------------------------------------------------------------------------------------------|-------|
+| mlxtokengenerator - Token Creation Tool mlxtokengenerator - Token Creation Tool                                                     |   192 |
+| mlxdpa - DPA Applications Sign Tool mlxdpa - DPA Applications Sign Tool                                                             |   193 |
+| mlxcableimgen - Cable Firmware Image Wrapper Generation Tool mlxcableimgen - Cable Firmware Image Wrapper Generation Tool           |   196 |
+| Debug Utilities Debug Utilities                                                                                                     |   197 |
+| fwtrace Utility fwtrace Utility                                                                                                     |   198 |
+| mlxtrace Utility mlxtrace Utility                                                                                                   |   202 |
+| mlxptrace Utility mlxptrace Utility                                                                                                 |   205 |
+| mstdump Utility mstdump Utility                                                                                                     |   207 |
+| mlxi2c Utility mlxi2c Utility                                                                                                       |   208 |
+| i2c Utility i2c Utility                                                                                                             |   209 |
+| mget_temp Utility mget_temp Utility                                                                                                 |   212 |
+| mlxdump Utility mlxdump Utility                                                                                                     |   213 |
+| mlxmcg Utility mlxmcg Utility                                                                                                       |   215 |
+| pckt_drop Utility pckt_drop Utility                                                                                                 |   218 |
+| mlxuptime Utility mlxuptime Utility                                                                                                 |   218 |
+| wqdump Utility wqdump Utility                                                                                                       |   219 |
+| mlxmdio Utility mlxmdio Utility                                                                                                     |   225 |
+| mlxreg Utility mlxreg Utility                                                                                                       |   228 |
+| mlxlink Utility mlxlink Utility                                                                                                     |   233 |
+| mlxfwstress Utility mlxfwstress Utility                                                                                             |   266 |
+| resourcedump Utility resourcedump Utility                                                                                           |   284 |
+| resourceparse Utility resourceparse Utility                                                                                         |   289 |
+| stedump Utility stedump Utility                                                                                                     |   296 |
+| Cable Utilities Cable Utilities                                                                                                     |   303 |
+| Working with Cables Working with Cables                                                                                             |   306 |
+| mlxcables - Cables Tool mlxcables - Cables Tool                                                                                     |   307 |
+
+| MTUSB Cable Board MTUSB Cable Board                                                                                           |   314 |
+|-------------------------------------------------------------------------------------------------------------------------------|-------|
+| Troubleshooting Troubleshooting                                                                                               |   316 |
+| Appendixes Appendixes                                                                                                         |   322 |
+| Assigning PSID Assigning PSID                                                                                                 |   323 |
+| Remote Access to NVIDIA Devices Remote Access to NVIDIA Devices                                                               |   324 |
+| Booting HCA Device in Livesh Mode Booting HCA Device in Livesh Mode                                                           |   337 |
+| Burning a New Device Burning a New Device                                                                                     |   339 |
+| Connect-IB Adapter Card Connect-IB Adapter Card                                                                               |   340 |
+| ConnectX-4 onwards Adapter Cards Family ConnectX-4 onwards Adapter Cards Family                                               |   344 |
+| Spectrum or Switch-IB 2 Switch Systems Spectrum or Switch-IB 2 Switch Systems                                                 |   348 |
+| Switch-IB Switch System Switch-IB Switch System                                                                               |   352 |
+| Generating Firmware Secure and NV LifeCycle Congurations Files Generating Firmware Secure and NV LifeCycle Congurations Files |   356 |
+| Updating Firmware Using ethtool/devlink and .mfa2 File Updating Firmware Using ethtool/devlink and .mfa2 File                 |   357 |
+| Document Revision History Document Revision History                                                                           |   362 |
+| Release Notes Revision History Release Notes Revision History                                                                 |   362 |
+| MFT Release Notes Change Log History MFT Release Notes Change Log History                                                     |   362 |
+| MFT Bug Fixes History MFT Bug Fixes History                                                                                   |   398 |
+| User Manual Revision History User Manual Revision History                                                                     |   416 |
+| Document Conventions and Related Documents Document Conventions and Related Documents                                         |   422 |
+| Legal Notices and 3rd Party Licenses Legal Notices and 3rd Party Licenses                                                     |   424 |
+
+## Overview
+
+The NVIDIA ®  Firmware Tools (MFT) package is a set of rmware management and debug tools for NVIDIA devices. The document describes MFT features, tools content and conguration.
+
+The documentation here relates to:
+
+- Release Notes
+- User Manual
+
+## Intended Audience
+
+This manual is intended for system administrators responsible for managing and debugging rmware for NVIDIA devices.
+
+See also Document Conventions and Related Documents.
+
+## Software Download
+
+To download product software, please refer to the Firmware Tools (MFT) product page.
+
+## Document Revision History
+
+A list of the changes made to the user manual are provided in User Manual Revision History.
+
+## Release Notes
+
+These are the release notes for NVIDIA ®  Firmware Tools (MFT). MFT supports the following operating systems: Linux, Windows, VMware ESXi and FreeBSD. Please see the supported platform table for further details.
+
+The tools functionality is identical in all operating systems unless otherwise noted.
+
+## Release Notes Update History
+
+| Revision    | Date              | Description                                                                       |
+|-------------|-------------------|-----------------------------------------------------------------------------------|
+| 4.30.0- 139 | November 11, 2024 | Initial release of this Release Notes version. This version introduces Bug Fixes. |
+
+## General Information
+
+## Package Tools
+
+The following is a list of the available tools in the package, together with a brief description of each tool. The tools apply to single switch systems or adapter cards.
+
+The MFT tools do not provide cluster wide functionality.
+
+| Categor y                         | Tool    | Description                                                                                                                                                                               | Operating System   |
+|-----------------------------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
+| MST Service                       | mst     | Lists the available mst devices Start/stop the register access driver for Linux and VMware ESXi OSs.                                                                                      | All                |
+| Firmwar e Update and Congu ration | mlxburn | This tool provides the following functions: Generating a standard or customized rmware image for burning in .bin format Burning an image to the Flash attached to an HCA or switch device | All                |
+
+| Categor y                        | Tool          | Description                                                                                                                                                                                                                     | Operating System      |
+|----------------------------------|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------|
+|                                  |               | Querying the rmware version loaded on a device Displaying the Vital Product Data (VPD) of a network adapter                                                                                                                     |                       |
+|                                  | int           | This tool burns a rmware binary image or an expansion ROM image to the Flash of a network adapter/ switch device. It includes query functions to the burnt rmware image and to the binary image le.                             | All                   |
+|                                  | mlxcon g      | Allows the user to change some of the device congurations without having to create and burn a new rmware.                                                                                                                       | All                   |
+|                                  | mlxfwma nager | The mlxfwmanager is a rmware update and query utility. It provides a simple 'single click' rmware update functionality. Note: The same tool with embedded rmware binaries is released separately and is named mlxup.            | All                   |
+|                                  | mlxarchiv e   | The mlxarchive tool allows the user to create a le with the mfa2 extension. The new le contains several binary les of a given rmware for dierent adapter cards.                                                                 | Linux Windows FreeBSD |
+|                                  | mlxphyb urn   | A tool for burning externally managed PHY                                                                                                                                                                                       | Linux                 |
+|                                  | mlx_fpga      | A tool for burning and debugging devices with FPGA. It allows the user to burn their own hardware code on an FPGA integrated with HCA board. It also provides the user with read/write registers in the QDR memory of the FPGA. | Linux                 |
+|                                  | cpldupda te   | A tool for programing on board CPLDs for NVIDIA devices for the OEM packages only.                                                                                                                                              | Linux                 |
+| Debug and Diagnos tics Utilities | itrace        | Extracts and prints trace messages generated by the rmware of a ConnectX-3 adapter cards.                                                                                                                                       | All                   |
+| Debug and Diagnos tics Utilities | fwtrace       | Extracts and prints trace messages generated by the rmware of 5th generation devices                                                                                                                                            | Linux Windows FreeBSD |
+
+| Categor y   | Tool        | Description                                                                                                                                                           | Operating System      |
+|-------------|-------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------|
+|             | mlxtrace    | Dumps trace messages generated by the device hardware.                                                                                                                | All                   |
+|             | mlxdump     | Dumps device internal conguration registers. The dump le can be used by the Support team for hardware troubleshooting.                                                | All                   |
+|             | mlxmcg      | Displays the current multicast groupsandow steering rules congured in the device. Target users: Developers of Flow Steering aware applications.                       | All                   |
+|             | wqdump      | Dumps the current QP contexts and Work Queues of ConnectX family network adapter cards and Connect-IB adapter cards.                                                  | All                   |
+|             | i2c         | Generates an i2c transaction using an mtusb usb to i2c adapter or using the device internal i2c compatible master                                                     | Linux Windows FreeBSD |
+|             | mlxi2c      | Scans the i2c bus Routes the i2c bus of an externally managed InniscaleIV/SwitchX system to connect to the switch silicon.                                            | Linux Windows         |
+|             | mget_te mp  | Reads the hardware temperature from NVIDIA devices internal sensors and prints the reading in Celsius degrees.                                                        | All                   |
+|             | pckt_dro p  | Corrupts the next transmitted packet from the ConnectX family network adapter cards and Connect-IB adapter cards.                                                     | All                   |
+|             | mlxuptim e  | Prints NVIDIA devices' up time and measured/congured core clock frequency                                                                                             | All                   |
+|             | mlxfwres et | Loads the rmware after rmware update on ISFU capable devices. (5th generation devices)                                                                                | Linux Windows FreeBSD |
+|             | mlxmdio     | Reads/writes MDIO registers (Clause 45) on boards with externally managed PHY                                                                                         | All                   |
+|             | mlxreg      | Exposes supported access registers, and allows users to obtain information regarding the registers elds and attributes, and to set and get data with specic register. | All                   |
+
+| Categor y   | Tool           | Description                                                            | Operating System   |
+|-------------|----------------|------------------------------------------------------------------------|--------------------|
+|             | mstdum p       | Dumps device internal conguration data.                                | All                |
+|             | mcra           | Reads/writes a single word from/to a device conguration register space | All                |
+|             | mlxcable s     | Reads/writes NVIDIA cable registers and queries the cables info        | All                |
+|             | mlxlink        | Displays and congures port related data at the physical layer.         | All                |
+|             | mlxvpd         | Reads PCI device VPD                                                   | All                |
+|             | mlxprivh ost   | Enables the user to restrict the hosts from conguring the NIC.         | Linux              |
+|             | resource dump  | Extracts and prints data segments generated by the rmware.             | Linux Windows      |
+|             | resource parse | Parses and prints data segments content.                               | Linux Windows      |
+|             | stedump        | A packet simulator for host NIC steering solutions.                    | Linux              |
+
+Detailed installation instructions along with complete descriptions of the various tools in the package can be found in the Firmware Tools User Manual.
+
+## Software Dependencies
+
+| Software Package      | Required Version         |
+|-----------------------|--------------------------|
+| Linux                 |                          |
+| Kernel sources        | Machine's kernel version |
+| OFED / MLNX_OFED 1, 2 | 1.5.0 or later           |
+| Perl                  | 5.24 or later            |
+| Python 3              | 2.6 or later             |
+| lsusb 4               |                          |
+| rpmbuild              |                          |
+| xz 5                  |                          |
+
+| Software Package   | Required Version   |
+|--------------------|--------------------|
+| Windows            |                    |
+| NVIDIA WinOF 6     | 3.0.0 or later     |
+| VMware ESXi        |                    |
+| Python             | 2.6 or later       |
+
+## Notes:
+
+1. OFED can be downloaded from http://www.openfabrics.org. Note that installing OFED is not required if you wish to install MFT without In-Band capabilities.
+2. For the 'mst ib add' command to run, one of the MLN\_OFED packages 'ibutils' or 'ibutils2' or 'inniband-diags' should be installed and available in the PATH. (For details on MLNX\_OFED installation, visit https://docs.nvidia.com/networking/category/mlnxofedib.)
+3. Required for the mlxmcg tool only.
+4. Required for the mtusb device usage.
+5. For creating UPMF (update package for NVIDIA rmware).
+6. WinOF is required only for In-Band access. The package can be downloaded fromthe WinOF page..
+7. Python 2.x is now end-of-life and no longer supported by MFT. To use the latest and up-to-date MFT tools, we recommend you use Python 3.x.
+
+## Dependencies
+
+## 3rd Part MFT Dependencies
+
+| Component name   | Component version name                          | Home Page            | License names   |
+|------------------|-------------------------------------------------|----------------------|-----------------|
+| 0.6.0            | https://github.com/open-source- parsers/jsoncpp | MIT License          | JSON-CPP        |
+| 1.1.1l           | http://www.openssl.org/                         | The Open SSL License | OpenSSL         |
+
+| Component name   | Component version name            | Home Page                   | License names   |
+|------------------|-----------------------------------|-----------------------------|-----------------|
+| v5.32.0          | http://www.perl.org/              | Artistic License 1.0 (Perl) | Perl            |
+| 3.33.0           | http://sqlite.org/                | Public Domain               | SQLite          |
+| 5.0.4            | http://tukaani.org/xz/            | Public Domain               | XZ Utils        |
+| 7.79.1           | https://curl.se/                  | curl License                | Curl            |
+| 4.1              | http://ndevilla.free.fr/iniparser | MIT License                 | Iniparser       |
+| 2.4.1            | http://www.libexpat.org/          | MIT License                 | Libexpat        |
+| 2.9.10           | http://www.xmlsoft.org/           | MIT License                 | libxml2         |
+| Zlib 1.2.11      | http://www.zlib.net/              | zlib License                |                 |
+
+## Supported Operating Systems and Platforms
+
+MFT is supported on the following platforms:
+
+## Table Legend:
+
+| + (Green)   | Supported and tested     |
+|-------------|--------------------------|
+| ** (Orange) | Supported but not tested |
+| *** Blue    | Partially tested         |
+
+## Supported Operating Systems and Platforms
+
+| OS            | Platform   | Status   |
+|---------------|------------|----------|
+| RH/Centos 8.0 | ARM        | +        |
+| RH/Centos 8.0 | PPC64LE    | **       |
+| RH/Centos 8.0 | x86_64     | +        |
+| RH/Centos 8.1 | PPC64LE    | **       |
+| RH/Centos 8.1 | x86_64     | +        |
+
+| OS             | Platform   | Status   |
+|----------------|------------|----------|
+| RH/Centos 8.2  | x86_64     | +        |
+| RH/Centos 8.2  | PPC64LE    | +        |
+| RH/Centos 8.3  | PPC64LE    | **       |
+| RH/Centos 8.3  | x86_64     | +        |
+| RH/Centos 8.4  | PPC64LE    | **       |
+| RH/Centos 8.4  | x86_64     | +        |
+| RH/Centos 8.5  | PPC64LE    | **       |
+| RH/Centos 8.5  | x86_64     | +        |
+| RH/Centos 8.6  | x86_64     | +        |
+| RH/Centos 8.6  | PPC64LE    | +        |
+| RH/Centos 8.7  | x86_64     | **       |
+| RH/Centos 8.7  | PPC64LE    | +        |
+| RH/Centos 8.8  | x86_64     | +        |
+| RH/Centos 8.8  | PPC64LE    | **       |
+| RH/Centos 8.8  | ARM64      | +        |
+| RH/Centos 8.9  | x86_64     | +        |
+| RH/Centos 8.9  | PPC64LE    | +        |
+| RH/Centos 8.9  | ARM64      | +        |
+| RH/Centos 8.10 | x86_64     | +        |
+| RH/Centos 8.10 | PPC64LE    | +        |
+| RH/Centos 8.10 | ARM64      | +        |
+| RH/Centos 9.0  | x86_64     | +        |
+| RH/Centos 9.0  | PPC64LE    | +        |
+| RH/Centos 9.1  | x86_64     | +        |
+| RH/Centos 9.1  | PPC64LE    | +        |
+| RH/Centos 9.2  | x86_64     | +        |
+| RH/Centos 9.2  | PPC64LE    | +        |
+| RH/Centos 9.2  | ARM64      | +        |
+
+| OS                           | Platform   | Status   |
+|------------------------------|------------|----------|
+| RH/Centos 9.3                | x86_64     | +        |
+| RH/Centos 9.3                | PPC64LE    | +        |
+| RH/Centos 9.3                | ARM64      | +        |
+| RH/Centos 9.4                | x86_64     | +        |
+| RH/Centos 9.4                | PPC64LE    | +        |
+| RH/Centos 9.4                | ARM64      | +        |
+| Centos Stream v8 - Community | x86_64     | **       |
+| Centos Stream v8 - Community | PPC64LE    | **       |
+| Centos Stream v9 - Community | x86_64     | +        |
+| Centos Stream v9 - Community | ARM64      | +        |
+| Centos Stream v9 - Community | PPC64LE    | **       |
+| OEL 7.9                      | x86_64     | +        |
+| OEL 8.4                      | x86_64     | +        |
+| OEL 8.6                      | x86_64     | +        |
+| OEL 8.7                      | x86_64     | +        |
+| OEL 8.8                      | x86_64     | +        |
+| OEL 9.0                      | x86_64     | +        |
+| OEL 9.1                      | x86_64     | +        |
+| OEL 9.2                      | x86_64     | +        |
+| Fedora 32 - Community        | x86_64     | +        |
+| Fedora 35 - Community        | x86_64     | **       |
+| Sles15 SP2                   | x86_64     | +        |
+| Sles15 SP2                   | PPC64LE    | +        |
+| Sles15 SP3                   | PPC64LE    | +        |
+| Sles15 SP3                   | x86_64     | +        |
+| Sles15 SP4                   | PPC64LE    | +        |
+| Sles15 SP4                   | x86_64     | **       |
+| Sles15 SP5                   | PPC64LE    | +        |
+
+| OS                             | Platform   | Status   |
+|--------------------------------|------------|----------|
+| Sles15 SP5                     | x86_64     | +        |
+| Sles15 SP6                     | PPC64LE    | +        |
+| Sles15 SP6                     | x86_64     | +        |
+| EulerOS V2.0 SP9 - Community   | x86_64     | **       |
+| EulerOS V2.0 SP10 - Community  | x86_64     | +        |
+| EulerOS V2.0 SP11              | x86_64     | +        |
+| EulerOS V2.0 SP12              | x86_64     | +        |
+| EulerOS V2.0 SP12              | ARM64      | +        |
+| OpenEuler 20.3 SP1 - Community | x86_64     | **       |
+| OpenEuler 20.3 SP3             | x86_64     | +        |
+| OpenEuler 22.3 LTS             | x86_64     | +        |
+| OpenEuler 22.3 SP1             | x86_64     | +        |
+| Ubuntu 16.04 - Community       | x86_64     | **       |
+| Ubuntu 16.04 - Community       | PPC64LE    | +        |
+| Ubuntu 18.04                   | x86_64     | +        |
+| Ubuntu 18.04                   | PPC64LE    | +        |
+| Ubuntu 18.04                   | ARM64      | +        |
+| Ubuntu 20.04                   | PPC64LE    | +        |
+| Ubuntu 20.04                   | ARM64      | +        |
+| Ubuntu 20.04                   | x86_64     | +        |
+| Ubuntu 22.04                   | x86_64     | +        |
+| Ubuntu 23.10                   | x86_64     | +        |
+| Ubuntu 24.04                   | x86_64     | +        |
+| Ubuntu 24.04                   | ARM        | +        |
+| Ubuntu 24.04                   | PPC64LE    | **       |
+| BCLinux 21.10 SP2              | x86_64     | +        |
+| BCLinux 21.10 SP2              | ARM        | **       |
+| BCLinux 22.10 SP2              | x86_64     | +        |
+
+| OS                        | Platform   | Status   |
+|---------------------------|------------|----------|
+| BCLinux 22.10 SP2         | ARM        | +        |
+| Debian 9.13               | x86_64     | +        |
+| Debian 10.8               | x86_64     | +        |
+| Debian 10.9               | x86_64     | +        |
+| Debian 10.13              | x86_64     | +        |
+| Debian 10.13              | ARM        | +        |
+| Debian 11.3               | Arm        | +        |
+| Debian 11.3               | x86_64     | +        |
+| Debian 12.1               | x86_64     | +        |
+| Debian 12.1               | ARM        | +        |
+| Debian 12.5               | x86_64     | +        |
+| Debian 12.5               | ARM        | +        |
+| Citrix server 8.2         | x86_64     | +        |
+| Anolis 8.4 - Community    | x86_64     | **       |
+| Anolis 8.6                | x86_64     | +        |
+| Anolis 8.6                | ARM        | +        |
+| Korg 6.8                  | x86_64     | +        |
+| Korg 6.8                  | ARM        | +        |
+| Rocky 9.2                 | x86_64     | +        |
+| Rocky 9.2                 | ARM        | +        |
+| TKLinux 3.3               | x86_64     | +        |
+| TKLinux 3.3               | ARM        | **       |
+| OpenSUSE 15.3 - Community | x86_64     | **       |
+| Photon 3.0 - Community    | x86_64     | **       |
+| CTYunOS2                  | x86_64     | +        |
+| CTYunOS2                  | ppc64le    | **       |
+| CTYunOS3                  | x86_64     | **       |
+| CTYunOS3                  | ARM        | +        |
+
+| OS                       | Platform   | Status   |
+|--------------------------|------------|----------|
+| Mariner 2.0              | x86_64     | +        |
+| Alma 8.5                 | x86_64     | **       |
+| KylinOS v10 SP2          | x86_64     | +        |
+| KylinOS v10 SP3          | x86_64     | +        |
+| KylinOS v10 SP3          | ARM        | +        |
+| Allinux 3.2              | x86_64     | +        |
+| Allinux 3.2              | ppc64le    | +        |
+| DriveOS 6.0.5.0          | x86_64     | +        |
+| DriveOS 6.0.5.0          | ARM        | +        |
+| UOS v20 1040d -Community | x86_64     | +        |
+| UOS v20 1060a            | x86_64     | +        |
+| UOS v20 1060a            | ARM        | **       |
+| UOS v20 1060e            | x86_64     | +        |
+| UOS v20 1060e            | ARM        | **       |
+| UOS v20 1021e            | x86_64     | +        |
+| UOS v20 1021e            | ARM        | **       |
+| Windows Server 2016      | 64 Bit     | +        |
+| Windows Server 2019      | 64 Bit     | +        |
+| Windows Server 2022      | 64 Bit     | +        |
+| Windows Server 2025      | x86_64     | +        |
+| Windows Server AH2023    | 64 Bit     | +        |
+| Windows Server AH2022    | 64 Bit     | +        |
+| Windows Server AH2021    | 64 Bit     | +        |
+| Windows Server AH2020    | 64 Bit     | +        |
+| Windows 10 21H2          | 64 Bit     | +        |
+| Windows 10 22H2          | 64 Bit     | +        |
+| Windows 10 1809          | 64 Bit     | +        |
+| Windows 11 21H2          | 64 Bit     | +        |
+
+| OS                                       | Platform   | Status   |
+|------------------------------------------|------------|----------|
+| Windows 11 22H2                          | 64 Bit     | +        |
+| Windows 11 23H2                          | 64 Bit     | +        |
+| Windows 11 24H2                          | 64 Bit     | +        |
+| WinPE 4.0                                | 32 Bit     | +        |
+| WinPE 4.0                                | 64 Bit     | +        |
+| WinPE 5.0                                | 32 Bit     | +        |
+| WinPE 5.0                                | 64 Bit     | +        |
+| WinPE 5.1                                | 32 Bit     | +        |
+| WinPE 5.1                                | 64 Bit     | +        |
+| WinPE 10                                 | 32 Bit     | +        |
+| WinPE 10                                 | 64 Bit     | +        |
+| VMware ESXi 7.0 u3 Native (Vsphere 2021) | 64 Bit     | +        |
+| VMware ESXi 8.0 Native (Vsphere 2022)    | 64 Bit     | +        |
+| VMware ESXi 8.0 Native (Vsphere 2022)    | ARM        | +        |
+| VMware ESXi 8.0 u1 Native (Vsphere 2022) | 64 Bit     | +        |
+| VMware ESXi 8.0 u1 Native (Vsphere 2022) | ARM        | +        |
+| VMware ESXi 8.0 u2 Native (Vsphere 2022) | x86_64     | +        |
+| VMware ESXi 8.0 u2 Native (Vsphere 2022) | ARM        | +        |
+| VMware ESXi 8.0 u3 Native                | 64 Bit     | +        |
+| VMware ESXi 8.0 u3 Native                | ARM        | +        |
+| FreeBSD 14.0-STABLE                      | x86_64     | +        |
+| FreeBSD 15-CURRENT                       | x86_64     | +        |
+| MLNX-OS 3.12.1000                        | 64 Bit     | +        |
+| SONiC 202311                             | 64 Bit     | **       |
+| Cumulus 5.9                              | 64 Bit     | +        |
+| NV-OS 25.02.1000                         | 64 Bit     | **       |
+| DVS 4.7.1000                             | 64 Bit     | +        |
+| FreeBSD 14.0-STABLE                      | amd64      | +        |
+
+| OS                     | Platform   | Status   |
+|------------------------|------------|----------|
+| FreeBSD 15.0-CURRENT   | amd64      | +        |
+| Korg6.10               | X86_64     | +        |
+| Korg6.11               | X86_64     | +        |
+| Mariner 3.0            | X86_64     | +        |
+| OpenEuler 22.03-SP3    | X86_64     | +        |
+| OpenEuler 22.03.LTS    | X86_64     | +        |
+| VMware ESXi 9.0 Native | x86        | +        |
+| Xenserver 8.2          | X86_64     | +        |
+
+## Supported Flash Types
+
+MFT supports the following Flash types.
+
+| Vendor     | Flash Family   | Tested P/N                 |
+|------------|----------------|----------------------------|
+| Winbond    | W25QxxBV       | W25Q32FVSSIG               |
+| Winbond    | W25QxxBV       | W25Q32FVSSIGS              |
+| Winbond    | W25QxxBV       | W25Q32FVSSIGT              |
+| Winbond    | W25QxxBV       | W25Q128FVSIGS              |
+| Winbond    | W25Qxxx        | W25Q256JVBIMT              |
+| Winbond    | W25Qxxx        | W25Q128JVSIQ               |
+| Macronicx  | MX25L16xxx     | MX25L12845GM2I-08G         |
+| Macronicx  | MX25Lxxx       | MX25L25645GXDI-08G         |
+| Micron     | N25Q0xxx       | MT25QL128ABA1ESE-0SIT      |
+| ISSI       | IS25LPxxx      | IS25LP128-JBLE SPA# U1323A |
+| ISSI       | IS25WPxxx      | IS25WP256E-RHLE            |
+| Cypress    | S25FL256L      | S25FL256LDPBHV023          |
+| Cypress    | S25FL256L      | S25FL128SAGMFVG00          |
+| Gigadevice |                | GD25LB256EBFRY             |
+
+| Vendor   | Flash Family   | Tested P/N    |
+|----------|----------------|---------------|
+|          |                | GD25B256DFIGR |
+
+## Supported Interface Cards (NICs)
+
+With respect to MFT, NVIDIA NIC devices are divided into two groups: Group I and Group II (4th generation and 5th generation, respectively). The ICs are listed in the following table:
+
+| IC Group                | IC Device                                                                                                                                                                                                                                                                                                                                                                                                         |
+|-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Group II/5th Generation | Adapter Cards: NVIDIA BlueField-3 NVIDIA BlueField-2 NVIDIA BlueField NVIDIA ConnectX-7 NVIDIA ConnectX-6 Lx NVIDIA ConnectX-6 Dx NVIDIA ConnectX-6 NVIDIA ConnectX-5 NVIDIA ConnectX-4 Lx NVIDIA ConnectX-4 NVIDIA Connect-IB Switch Systems: NVIDIA Quantum-3 NVIDIA Quantum-2 NVIDIA Quantum NVIDIA Spectrum-4 NVIDIA Spectrum-3 NVIDIA Spectrum-2 NVIDIA Spectrum NVIDIA Switch-IB 2 NVIDIA Switch-IB Retimer |
+| Group I/4th Generation  | Adapter Cards: NVIDIA ConnectX-3 NVIDIA ConnectX-3 Pro Switch Systems: NVIDIA SwitchX-2                                                                                                                                                                                                                                                                                                                           |
+
+## Supported Adapter Cards Firmware Versions
+
+MFT supports the following NVIDIA® network adapter cards:
+
+| Adapter Card   | Bundled Firmware Version   |
+|----------------|----------------------------|
+| BlueField®-3   | 32.43.1014                 |
+| BlueField®-2   | 24.43.1014                 |
+| ConnectX-7     | 28.43.1014                 |
+| ConnectX-6 Lx  | 26.43.1014                 |
+| ConnectX-6 Dx  | 22.43.1014                 |
+| ConnectX-6     | 20.43.1014                 |
+
+The following are the supported legacy HCAs and rmware versions:
+
+| HCAs                                      | Firmware Version   | FlexBoot Version   | UEFI Version   |
+|-------------------------------------------|--------------------|--------------------|----------------|
+| NVIDIA ConnectX-5 / NVIDIA ConnectX- 5 Ex | 16.35.4030         | 3.6.902            | 14.29.15       |
+| NVIDIA BlueField                          | 18.33.1048         | 3.6.502            | 14.26.17       |
+| ConnectX-4 Lx                             | 14.32.1010         | 3.6.502            | 14.25.17       |
+| ConnectX-4                                | 12.28.2006         | 3.6.102            | 14.22.14       |
+| ConnectX-3/ConnectX-3 Pro                 | 2.42.5000          | 3.4.752            | N/A            |
+
+To download the rmware binaries, please visit Firmware Downloads.
+
+## Supported Switch Systems Software
+
+The following are the Supported Switch Systems Software.
+
+| Switch Software   | Version   |
+|-------------------|-----------|
+| MLNX-OS           | 3.12.1000 |
+
+| Switch Software   | Version    |
+|-------------------|------------|
+| SONIC             | 202311     |
+| Cumulus           | 5.9        |
+| DVS               | 4.7.1000   |
+| NV_OS             | 25.02.1000 |
+
+## Changes and New Features
+
+| Component/ Tool             | Description                                                                                                                                                                                                                                                                                                                                        | Operating System   |
+|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
+| Rev. 4.30.0                 | Rev. 4.30.0                                                                                                                                                                                                                                                                                                                                        | Rev. 4.30.0        |
+| int                         | Detect ConnectX location using straps. If a device is multi ASIC system component, display its geographical address to the user. Example (for a ASIC platform device): Geographical Address: ASIC 3 Note that for a device that is not multi ASIC system component, no such data will be displayed.                                                | All                |
+| int                         | Added the option to enable the user to query the certicate status after burning the DPA cert. This tool will print a list of all the certicates and their metadata. If the command includes cert uidd, the certicate will be written to the provided le. Command: flint -d <device_name> --component_type digital_cacert [--cert_uuid <cert uuid>] | All                |
+| mlxreg                      | Added the option --overwrite for sending a SET command without sending an initial GET command that lls the unspecied non-index elds. Example: mlxreg -d <device_name> --reg_name MNVIA --overwrite --set "writer_id=9"                                                                                                                             | All                |
+| resourceparse/re sourcedump | Added the option --out-dir to write each segment into a dierent le under the supplied directory.                                                                                                                                                                                                                                                   | All                |
+
+| Component/ Tool   | Description                                                                                                                                                                                                                                                                                                     | Operating System   |
+|-------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
+|                   | Examples: resourcedump dump -d <device_name> -s <segment> --out-dir <output_directory> resourceparse -d <dump_file> -p map - -out-dir <output_directory>                                                                                                                                                        |                    |
+|                   | Added the option --hide-segment-header to hide segment header from ADB parse output.                                                                                                                                                                                                                            | All                |
+| General           | Implemented new resetow for PCIe Switch and Connect-X devices to reset the device using HOT reset mechanism.                                                                                                                                                                                                    | All                |
+| General           | Added the option to allow users to burn the QM3 FW on the BMC server using the Redsh interface.                                                                                                                                                                                                                 | All                |
+| General           | Added support for recovering a device from Zombiesh mode. A device in Zombiesh mode exposes the functional device ID (i.e. it looks like a functional device, though it does not have valid rmware running on it). To recover a device from Zombiesh mode, run the following int command: flint -ocr -d -i -y b | All                |
+
+## MFT Bug Fixes in this Version
+
+No new bug xes were introduced in this version. For a list of old Bug Fixes, please see MFT Bug Fixes History.
+
+For a list of old Bug Fixes, please see MFT Bug Fixes History.
+
+| Internal Ref.   | Description                                                                  |
+|-----------------|------------------------------------------------------------------------------|
+| 409164 6        | Description: Changed the eld name in code from dp_st_lane0 to dp_st_lane[0]. |
+|                 | Keywords: mlxlink,, DataPath,dp_st_lane0, dp_st_lane[0]                      |
+
+| Internal Ref.   | Description                                                              |
+|-----------------|--------------------------------------------------------------------------|
+|                 | Discovered in Version: 4.28.0                                            |
+|                 | Fixed in Release: 4.30.0                                                 |
+| 407894 6        | Description: Added handling interrupts between burning chunks to cables. |
+| 407894 6        | Keywords: interrupts, burning chunks                                     |
+| 407894 6        | Discovered in Version: 4.28.0                                            |
+| 407894 6        | Fixed in Release: 4.30.0                                                 |
+| 395334 2        | Description: Removed support for OpenSSL engine.                         |
+| 395334 2        | Keywords: OpenSSL engine                                                 |
+| 395334 2        | Discovered in Version: 4.29.0                                            |
+| 395334 2        | Fixed in Release: 4.30.0                                                 |
+
+## MFT Known Issues
+
+The following table provides a list of known issues and limitations.
+
+|   Internal Ref. No. | Issue                                                                                                                                                                                                                                                                                              |
+|---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|             4129306 | Description: Autocomplete feature is not working as expected for Ubuntu 24.10. Error massages might appear (for example: /etc/bash_completion.d/mft/mft_base_autocomplete: No such le or directory). MFT functionalities are all working as expected, only autocomplete on Ubuntu 24.10 is aected. |
+|             4129306 | ln -snf /usr/etc/bash_completion.d/* /etc/bash_completion.d/                                                                                                                                                                                                                                       |
+|             4129306 | Keywords: Autocomplete, Ubuntu                                                                                                                                                                                                                                                                     |
+|             4129306 | Discovered in Version: 4.30.0-139                                                                                                                                                                                                                                                                  |
+|             4089179 | Description: When using mlxlink with --show_module(-m) ag, Rx/TX Power Current [dBm] elds show the same output for all lanes.                                                                                                                                                                      |
+|             4089179 | Workaround: To get the Power Current values, use mlxreg with PDDR register indexes:                                                                                                                                                                                                                |
+
+|   Internal Ref. No. | Issue                                                                                                                                                                                       |
+|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|                     | page_select=3, module_info_ext=1, local_port=<local_port> and read rx_power_lane<lane_num>/tx_power_lane<lane_num> to get the data for each lane. For example: mlxreg -d /dev/mst/hgx-isr1- |
+|                     | Keywords: mlxlink, Rx/TX Power Current                                                                                                                                                      |
+|                     | Discovered in Version: 4.29.0-131                                                                                                                                                           |
+|             3262855 | Description: The mlxfwreset tool might fail when using PPC64LE on the RH 8.7 operating system.                                                                                              |
+|             3262855 | Workaround: N/A                                                                                                                                                                             |
+|             3262855 | Keywords: mlxfwreset, PPC64LE                                                                                                                                                               |
+|             3262855 | Discovered in Version: 4.29.0-131                                                                                                                                                           |
+|             3926386 | Description: Secure boot devices, such as ConnectX7 and above, does not expose the PXE/UEFI ROM data version by running int on IMG le.                                                      |
+|             3926386 | Workaround: N/A                                                                                                                                                                             |
+|             3926386 | Keywords: ConnectX7, PXE/UEFI ROM data, IMG le                                                                                                                                              |
+|             3926386 | Discovered in Version: 4.29.0-131                                                                                                                                                           |
+|             3886315 | Description: '--sync 0' argument must be specied when resetting or shutting down the Arm.                                                                                                   |
+|             3886315 | Workaround: N/A                                                                                                                                                                             |
+|             3886315 | Keywords: mlxfwreset, sync 0, ARM                                                                                                                                                           |
+|             3886315 | Discovered in Version: 4.28.0-92                                                                                                                                                            |
+|             3872303 | Description: Activation of MMS4X00-NS transceivers may fail with rc=8 following multiple "Activating burned FW image..." prints.                                                            |
+
+|   Internal Ref. No. | Issue                                                                                                                                                                |
+|---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|                     | Workaround: Reset the Switch/HCA to activate the new rmware on the cable.                                                                                            |
+|                     | Keywords: MMS4X00-NS                                                                                                                                                 |
+|                     | Discovered in Version: 4.28.0-92                                                                                                                                     |
+|             3743317 | Description: Resetow is not supported when Hotplug is enabled. The NIC driver reports an error state using the 'negotiation dis-acknowledgment' MFRL register        |
+|             3743317 | Workaround: N/A                                                                                                                                                      |
+|             3743317 | Keywords: Reset ow, Hotplug                                                                                                                                          |
+|             3743317 | Discovered in Version: 4.26.1                                                                                                                                        |
+|             3738146 | Description: mlxfwreset does not support MRSR-6 when using Quantum-3 and Spectrum-4 based switch systems.                                                            |
+|             3738146 | Workaround: N/A                                                                                                                                                      |
+|             3738146 | Keywords: mlxfwreset, MRSR-6                                                                                                                                         |
+|             3738146 | Discovered in Version: 4.26.1                                                                                                                                        |
+|             3641618 | Description: Running a command triggers the following error message: /lib/libgcc_s.so.1: version GCC_4.5.0 required by /usr/local/lib/gcc12/libstdc++.so.6 not found |
+|             3641618 | Workaround: Run the following command: export LD_LIBRARY_PATH=/usr/local/lib/gcc12:$LD_LIBRARY_PA TH                                                                 |
+|             3641618 | Keywords: libstd, gcc, mft, libgcc                                                                                                                                   |
+|             3641618 | Discovered in Version: 4.26.0                                                                                                                                        |
+|             3549141 | Description: mlxfwreset usage by the Prometheus PCIe switch is currently not supported.                                                                              |
+|             3549141 | Workaround: N/A                                                                                                                                                      |
+|             3549141 | Keywords: mlxfwreset, Prometheus PCIe switch                                                                                                                         |
+|             3549141 | Discovered in Version: 4.25.0                                                                                                                                        |
+|             3262855 | Description: The mlxfwreset tool might fail when using PPC64LE                                                                                                       |
+
+|   Internal Ref. No. | Issue                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|                     | on the RH 8.7 operating system.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|                     | Workaround: N/A                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|                     | Keywords: mlxfwreset, PPC64LE, RH 8.7                                                                                                                                                                                                                                                                                                                                                                                                             |
+|                     | Discovered in Version: 4.25.0                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|             3090162 | Description: The PCIe Error Injection feature is not supported due to a security limitation.                                                                                                                                                                                                                                                                                                                                                      |
+|                     | Workaround: N/A                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|                     | Keywords: PCI Error Injection                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|                     | Discovered in Version: 4.22.0                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|                     | Description: When using ConnectX-7 and later cards, the link should be fully down (not in polling state) for the loopback conguration can be applied.                                                                                                                                                                                                                                                                                             |
+|             3446066 | Workaround: N/A                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|                     | Keywords: mlxlink                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+|                     | Discovered in Version: 4.23.0                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|                     | Description: mlxfwreset does not work on mlnx-os/sonic/cumulus.                                                                                                                                                                                                                                                                                                                                                                                   |
+|             3352983 | Workaround: N/A                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|                     | Keywords: mlxfwreset                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                     | Discovered in Version: 4.23.0                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|                     | Description: Loading a new rmware may require running mlxfwreset , and in some cases rebooting or initiating a                                                                                                                                                                                                                                                                                                                                    |
+|             3418112 | power- cycle.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|                     | Workaround: N/A                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|                     | Keywords: mlxfwreset                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                     | Discovered in Version: 4.24.0                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|             3314750 | Description: When entering link speed values, you can specify a single value (i.e "HDR") or a list of values separated by commas (i.e "HDR, FDR, SDE"). In the current MFTshell version, the autocomplete feature suggesting possible values, only works for the rst value in a list of values separated by commas. Additionally, the autocompletion list includes all possible speeds. Some of them may not be supported by the device. Once the |
+
+|   Internal Ref. No. | Issue                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|                     | command is red, you will be notied in case the selected speed is not supported. Aected shell commands are: port speed port autonegotiation on speed port autonegotiation off speed Any inconvenience caused by these limitations will be addressed in future MFTshell updates.                                                                                                                                                                                                                                                                                                                     |
+|                     | Workaround: When entering a link speed, you may press the key rst. This will provide you with all possible values. You can then select the desired link speed value, copy and paste it into the command prompt, and type a comma (,) to select the next speed. Repeat the process to form a list of all desired link speed values separated by commas. Once the command is red, the underlying MFT tool will inform you if the selected speed is not supported by the device. In addition, the help context for the aected shell commands includes detailed explanations of the available options. |
+|                     | Keywords: mft-shell, link-speed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+|                     | Discovered in Version: 4.23.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+|             3188577 | Description: Some rmware scratchpad registers have been moved to a dierent location. Therefore, if you use your own utility to dump mstdumps, you must update your CSV le with the latest CSV, CSV2 les that are included in the MFT package. Otherwise, the mstdumps device will not retrieve the rmware version, and the FAEs will not be able to use NVIDIA internal tools to debug the error.                                                                                                                                                                                                  |
+|             3188577 | Workaround: N/A                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+|             3188577 | Keywords: CSV, mstdump                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+|             3188577 | Discovered in Version: 4.22.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+|             2787479 | Description: mlxcables shows the wrong rmware version for OSFP cables.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+|             2787479 | Workaround: N/A                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+|             2787479 | Keywords: mlxcables, OSFP, rmware version                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|             2787479 | Discovered in Version: 4.18.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+
+|   Internal Ref. No. | Issue                                                                                                                                                      |
+|---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|             2823492 | Description: mlxfwreset is not supported on DPU with GPU boards.                                                                                           |
+|             2823492 | Workaround: N/A                                                                                                                                            |
+|             2823492 | Keywords: mlxfwreset                                                                                                                                       |
+|             2823492 | Discovered in Version: 4.18.0                                                                                                                              |
+|             2715716 | Description: mlxfwreset is not supported on secure-boot host devices.                                                                                      |
+|             2715716 | Workaround: N/A                                                                                                                                            |
+|             2715716 | Keywords: mlxfwreset                                                                                                                                       |
+|             2715716 | Discovered in Version: 4.18.0                                                                                                                              |
+|             2752916 | Description: The information of the IB/ETH protocols should not be stored on the same CSV le. Doing so will result in a mismatch on the columns of CSV le. |
+|             2752916 | Workaround: N/A                                                                                                                                            |
+|             2752916 | Keywords: mlxlink                                                                                                                                          |
+|             2752916 | Discovered in Version: 4.18.0                                                                                                                              |
+|             2838222 | Description: mlxfwreset is not supported on kernel 3.10.0- 1062.el7.x86_64 due to a kernel bug that leads to 'rescan' PCI operation to take a few minutes. |
+|             2838222 | Workaround: N/A                                                                                                                                            |
+|             2838222 | Keywords: mlxfwreset                                                                                                                                       |
+|             2838222 | Discovered in Version: 4.18.0                                                                                                                              |
+|             2703663 | Description: Running int commands on the hypervisor while a Virtual Machine is running with the same device (pass-through), may cause kernel panic.        |
+|             2703663 | Workaround: N/A                                                                                                                                            |
+|             2703663 | Keywords: int, kernel, VM                                                                                                                                  |
+|             2703663 | Discovered in Version: 4.17.0                                                                                                                              |
+|             2670833 | Description: Burning rmware using DMA might fail on virtual FreeBSD machines.                                                                              |
+|             2670833 | Workaround: N/A                                                                                                                                            |
+|             2670833 | Keywords: Firmware burning, DMA, FreeBS, VM                                                                                                                |
+
+|   Internal Ref. No. | Issue                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+|---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|                     | Discovered in Version: 4.17.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+|             2484780 | Description: Conguring TX/RX_rate to 200GbE in test mode fails.                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|             2484780 | Keywords: 200GbE, Tx/Rx                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+|             2484780 | Discovered in Version: 4.17.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+|             2392334 | Description: Using the MFT with the --with-pcap option to install stedump utility requires the following third-party dependencies: Libraries and header les for the libpcap library Libraries and header les for Python development library Package Installer for Python (PIP) available                                                                                                                                                                                                                                            |
+|             2392334 | Workaround: To install the third-party dependencies, perform the following: 1. Install libpcap-devel or libpcap-dev on Debian-based distributions. 2. Install python3-devel or python3-dev on Debian-based distributions. 3. Bootstrap the PIP installer in one of the following ways: On Python 3.4 or newer bootstrap it from the standard library by running the "python -m ensurepip" command. Install PIP with Linux Package Manager, for more details see: https://packaging.python.org/guides/installing-using-linux- tools/ |
+|             2392334 | Keywords: stedump utility                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+|             2392334 | Discovered in Version: 4.16.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+|             2376425 | Description: Direct Device Assignment (DDA, ak.a. pass-through) facility is not supported in MFT, its usage may cause the host to reboot.                                                                                                                                                                                                                                                                                                                                                                                           |
+
+| Internal Ref. No.   | Issue                                                                                                                                |
+|---------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+|                     | Workaround: Burn the rmware in PF and then attach the HCA to the VM.                                                                 |
+|                     | Keywords: DDA                                                                                                                        |
+|                     | Discovered in Version: 4.16.0                                                                                                        |
+| 2208845/2099263     | Description: mlxlink does not support test mode for 50GE-KR4 speed.                                                                  |
+| 2208845/2099263     | Workaround: N/A                                                                                                                      |
+| 2208845/2099263     | Keywords: mlxlink                                                                                                                    |
+| 2208845/2099263     | Discovered in Version: 4.16.0                                                                                                        |
+| -                   | Description: Port toggling with Inband devices using mlxlink fails and the following error is presented: "Unknown MAD error".        |
+| -                   | Workaround: To avoid this issue, perform one of the following options: Use OpenSM (with or without -o) Use only active ports         |
+| -                   | Keywords: Port toggling, mlxlink, Inband devices                                                                                     |
+| -                   | Discovered in Version: 4.14.0-105                                                                                                    |
+| 2234589             | Description: For Multi-Host systems, enabling the PRBS test mode causes network connectivity disconnection.                          |
+| 2234589             | Workaround: Maintain another interface for enabling the link back.                                                                   |
+| 2234589             | Keywords: mlxlink                                                                                                                    |
+| 2234589             | Discovered in Version: 4.15.0                                                                                                        |
+| 2167841             | Description: "mlxfwmanager --download" and "mlxfwmanager --online" commands are currently not functional on ESXi 7.0.                |
+| 2167841             | Workaround: N/A                                                                                                                      |
+| 2167841             | Keywords: mlxup/mlxfwmanager                                                                                                         |
+| 2167841             | Discovered in Version: 4.14.3                                                                                                        |
+| 2149437             | Description: When the SLTP conguration is wrongly set, the 'Bad status' explanation will not be presented (only error indication) to |
+
+| Internal Ref. No.   | Issue                                                                                                                                                                                                    |
+|---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|                     | the user.                                                                                                                                                                                                |
+|                     | Workaround: N/A                                                                                                                                                                                          |
+|                     | Keywords: SLTP conguration                                                                                                                                                                               |
+|                     | Discovered in Version: 4.14.2                                                                                                                                                                            |
+|                     | Description: "mst server start" runs at foreground instead of the background on FreeBSD and VMWare ESXi OSes.                                                                                            |
+| 1780276             | Workaround: Use '&' --> 'mst server start &'                                                                                                                                                             |
+|                     | Keywords: 'mst server start', FreeBSD, VMWare ESXi                                                                                                                                                       |
+|                     | Discovered in Version: 4.14.0-105                                                                                                                                                                        |
+|                     | Description: The argparse module is installed by default in Python versions =>2.7 and >=3.2. In case an older Python version is used, the argparse module is not installed by default and therefore must |
+| 2001890             | be manually installed.                                                                                                                                                                                   |
+|                     | Keywords: Python, argparse module                                                                                                                                                                        |
+|                     | Discovered in Version: 4.13.3                                                                                                                                                                            |
+| 1923665 /           | Description: Force Mode does not work when using mlxlink in ConnectX-6 InniBand adapter cards.                                                                                                           |
+|                     | Workaround: N/A                                                                                                                                                                                          |
+| 1939791             | Keywords: mlxlink, Force Mode, ConnectX-6 IB                                                                                                                                                             |
+|                     | Discovered in Version: 4.13.3                                                                                                                                                                            |
+|                     | Description: Due to mst signing process, some executions might be slower than expected.                                                                                                                  |
+|                     | Workaround : N/A                                                                                                                                                                                         |
+| 1802662             |                                                                                                                                                                                                          |
+|                     | Discovered in Version: 4.13.0                                                                                                                                                                            |
+| 1431471             | Description: In ConnectX-5 adapter cards, the time-stamp capability using int, is supported only on the device using the "-d" ag, and not on the binary using the "-i" ag.                               |
+|                     | Workaround : Use the '-d'ag to set the time-stamp.                                                                                                                                                       |
+|                     | Keywords: int                                                                                                                                                                                            |
+
+| Internal Ref. No.   | Issue                                                                                                                                    |
+|---------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+|                     | Discovered in Version: 4.11.0                                                                                                            |
+| 1442454             | Description: Occasionally, when running mstfwreset over a Multi- Host device, the driver remains down if the mstfwreset operation fails. |
+| 1442454             | Workaround : N/A                                                                                                                         |
+| 1442454             | Keywords: mstfwreset                                                                                                                     |
+| 1442454             | Discovered in Version: 4.11.0                                                                                                            |
+| -                   | Description: Running mstfwreset on ConnectX-5 Socket-Direct adapter cards on Windows OS is currently not functional.                     |
+| -                   | Workaround : Reboot the server                                                                                                           |
+| -                   | Keywords: mstfwreset, ConnectX-5 Socket-Direct                                                                                           |
+| -                   | Discovered in Version: 4.8.0                                                                                                             |
+
+## User Manual
+
+MFT package is a set of rmware management and debug tools for NVIDIA ®  devices. MFT can be used for:
+
+- Generating a standard or customized NVIDIA rmware image
+- Querying for rmware information
+- Burning a rmware image to a single NVIDIA device
+
+The list of the available tools in the package can be found in the Release Notes document.
+
+MFT - A Scheme of Operation
+
+<!-- image -->
+
+## Supported Operating Systems
+
+Please refer to the release notes of your version for supported operating systems and platforms.
+
+<!-- image -->
+
+- Note
+
+Unless explicitly specied, the usage of the tools is identical for all operating systems.
+
+## MFTshell
+
+<!-- image -->
+
+- Note
+
+This is an early alpha release of MFTshell with limited capabilities.
+
+The MFTshell is a frontend for a variety of MFT tools. It is designed to be a starting point for entry-level users to become familiar with the functionality of the tools. In general, commands entered in the shell, result in the execution of the corresponding tool.
+
+You can use the autocompletion feature of MFTshell by pressing the tab key. You may access helpful information by typing ".help" followed by the command on which you wish to receive helpful information.
+
+## Access to Hardware Devices
+
+The table below lists the NVIDIA ®  devices supported by MFT, the supporting tools, and the access methods to these devices.
+
+| Device Type   | Product Name   | HWAccess Method   | HWAccess Method   | HWAccess Method   |
+|---------------|----------------|-------------------|-------------------|-------------------|
+|               |                | PCI               | I2C               | In- Band          |
+
+| Device Type            | Product Name          | HWAccess Method   | HWAccess Method   | HWAccess Method   |
+|------------------------|-----------------------|-------------------|-------------------|-------------------|
+| HCA (InniBand)         | NVIDIA Connect-IB     | V                 | V                 | V                 |
+| IB/ETH Network Adapter | NVIDIA ConnectX-3 Pro | V                 | V                 | V                 |
+| IB/ETH Network Adapter | NVIDIA ConnectX-4     | V                 | V                 | V                 |
+| IB/ETH Network Adapter | NVIDIA ConnectX-5     | V                 | V                 | V                 |
+| IB/ETH Network Adapter | NVIDIA ConnectX-5 Ex  | V                 | V                 | V                 |
+| IB/ETH Network Adapter | NVIDIA ConnectX-6     | V                 | V                 | V                 |
+| IB/ETH Network Adapter | NVIDIA ConnectX-6 Dx  | V                 | V                 | V                 |
+| IB/ETH Network Adapter | NVIDIA ConnectX-7     | V                 | V                 | V                 |
+| IB/ETH Network Adapter | NVIDIA BlueField-2    | V                 | V                 | V                 |
+| IB/ETH Network Adapter | NVIDIA BlueField-3    | V                 | V                 | V                 |
+| Ethernet Adapter (NIC) | NVIDIA ConnectX-4 Lx  | V                 | V                 |                   |
+| Ethernet Adapter (NIC) | NVIDIA ConnectX-6 Dx  | V                 | V                 |                   |
+| Ethernet Adapter (NIC) | NVIDIA ConnectX-6 Lx  | V                 | V                 |                   |
+| Ethernet Adapter (NIC) | NVIDIA ConnectX-7     | V                 | V                 |                   |
+| Ethernet Adapter (NIC) | NVIDIA BlueField-2    | V                 | V                 |                   |
+| Switch                 | NVIDIA Switch-IB ®    | V 1               | V                 | V                 |
+|                        | NVIDIA Switch-IB 2    | V 1               | V                 | V                 |
+|                        | NVIDIA Spectrum™      | V                 | V                 |                   |
+|                        | NVIDIA Spectrum-2     | V                 | V                 |                   |
+|                        | NVIDIA Spectrum-3     | V                 | V                 |                   |
+|                        | NVIDIA Quantum        | V                 | V                 | V                 |
+
+Note. V 1  indicates managed switch products only.MFT tools access NVIDIA devices via the PCI Express interface, via a USB to I2C adapter (P/N: MTUSB-1), or via vendor-specic MADs over the InniBand fabric (In-Band).
+
+<!-- image -->
+
+## Note
+
+In-Band device access requires the local IB port to be in the ACTIVE state and connected to an IB fabric.
+
+All MFT tools address the target hardware device using an mst device name. This name is assigned by running the command 'mst start' (in Windows, it is not required to run the 'mst start' command) for PCI and I2C access. In-Band devices can be assigned by running the 'mst ib add' command. In-Band devices can be assigned by running the 'mst ib add' command.
+
+To list the available mst device names on the local machine, run 'mst status'. Local PCI devices may also be accessed using device aliases. Supported aliases are:
+
+- PCI device 'bus:dev.fn' (e.g. 03:00.0)
+- OFED RDMA device (e.g. mlx4\_0)
+- Network interface with 'net-' prex (e.g. net-eth2)
+
+Run mst status -v to list the devices and their available aliases. The format of an mst device name is as follows:
+
+## Via PCI:
+
+# mt4099\_pci\_crX
+
+# mt4099\_pciconf0
+
+where:
+
+X is the index of the adapter on the machine.
+
+\_crX devices access the adapter directly (recommended if possible)
+
+\_pciconfX devices use conguration cycles to access the adapter
+
+For example:
+
+```
+# mt25418_pci_cr0
+```
+
+Via USB to I2C adapter: For example, mtusb-1.
+
+Via Remote device:
+
+```
+/dev/mst/mft:
+```
+
+23108 , @dev@mst@mt4103\_pci\_cr0
+
+Via ibdr device: For example, /dev/mst/CA\_MT4113\_server1\_HCA-3\_ibdr-0,mlx- 5\_0,1 or ibdr-0,mlx5\_0,1.
+
+Via In-Band: lid-.
+
+For example:
+
+```
+/dev/mst/CA_MT4099_mft_HCA-1_lid-0x0002 or simply "lid-2" "
+```
+
+The 'mst ib add' command adds devices in the format:
+
+- For adapters:
+- For switches:
+
+```
+CA_<device id >_<ib node description>_lid-<lid number>
+```
+
+```
+SW_<device id >_lid-<lid number>
+```
+
+See Step 3 in Remote Access to NVIDIA Devices for instructions on how to obtain the device LID.
+
+## Via PCI user level:
+
+For example, if you run lspci -d 15b3: NVIDIA devices and PCI Device IDs will be displayed.
+
+```
+# /sbin/lspci -d 15b3: 02 : 00.0 Ethernet controller: Mellanox Technologies Unknown device 6368 (rev a0)
+```
+
+## Compilation and Installation
+
+Download the relevant MFT package for your OS from the MFT webpage and continue as described in table below according your OS.
+
+| OS       | Install                                                                                                                                                                                                                                                                                                                            | Uninstall                                                                           |
+|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| Linu x   | 1. Untar the downloaded package 2. Allow packaging of bins to a self-executing le. 3. Run 'install.sh' For OEM only: 'install.sh --oem' 4. Start the mst driver by running: mst start NOTE : It is possible to customize some installation parameters (such as the target installation path). Run 'install.sh --help' for details. | Uninstall MFT on Linux by running the following command: mft_uninstall.sh           |
+| Wind ows | The installation is EXE based: 1. Double click the EXE le and follow the instructions presented by the installation wizard.                                                                                                                                                                                                        | 1. Go to Add or remove programs. 2. Remove WinMFT64 depending on the platform type. |
+| Free BSD | 1. Untar the downloaded package. 2. Run 'install.sh'                                                                                                                                                                                                                                                                               | Uninstall MFT on FreeBSD, run the following command: mft_uninstall.sh               |
+| VMw are  | 1. Install the package. Run: # esxcli software vib install -v <MST Vib> # esxcli software vib install -v <MFT Vib>                                                                                                                                                                                                                 | 1. Uninstall the package. Run: # esxcli software vib remove -n mft                  |
+
+| OS   | Install                                                                                                                                | Uninstall                                                                                                                                  |
+|------|----------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+|      | NOTE : For VIBs installation examples, please see below. 2. Reboot system. 3. Start the mst driver. Run: # /opt/mellanox/bin/mst start | 2. Uninstall the mst: • VMKlinux: # esxcli software vib remove -n net-mft • Native: # esxcli software vib remove -n nmst 3. Reboot system. |
+
+## Example (VIBs installation):
+
+VMK:
+
+```
+esxcli software vib install -v /tmp/net-mst_4. 6.0 . 22 -1OEM. 600.0 . 0.2295424 .vib esxcli software vib install -v /tmp/mft4.6 . 0.22 -10EM600.0 . 0.2295424 .x86_64.vib
+```
+
+Native:
+
+```
+esxcli software vib install -v /tmp/nmst4.6 . 0.22 -1OEM. 600.0 . 0.2295424 .x86_64.vib esxcli software vib install -v /tmp/mft4.6 . 0.22
+```
+
+```
+-10EM600.0 . 0.2295424 .x86_64.vib
+```
+
+## Firmware Generation, Conguration, and Update Tools
+
+This chapter contains the following sections:
+
+- mst Service
+
+- MFT Conguration
+- mlxfwmanager - Firmware Update and Query Tool
+- mlxarchive - Binary Files Compression Tool
+- mlxcong - Changing Device Conguration Tool
+- int - Firmware Burning Tool
+- mlxburn - Firmware Image Generator and Burner
+- mlxfwreset - Loading Firmware on 5th Generation Devices Tool
+- mlxphyburn - Burning Tool for Externally Managed PHY
+- mlx\_fpga - Burning and Debugging Tool for NVIDIA Devices with FPGA
+- cpldupdate - Tool for Programming On-Board CPLDs on NVIDIA Devices
+- mstcongestion - Tool for Setting Congestion Mode and Action
+- mlxprivhost - NIC Conguration by the Host Restriction Tool (Zero Trust Mode)
+- mlxtokengenerator - Token Creation Tool
+- mlxdpa - DPA Applications Sign Tool
+- mlxcableimgen - Cable Firmware Image Wrapper Generation Tool
+
+## mst Service
+
+This section contains:
+
+- Linux
+- Running mst in an Environment without a Kernel
+- Windows
+- FreeBSD
+- VMware ESXi
+
+## Linux
+
+This script is used to start mst service and to stop it. It is also used in other operations with NVIDIA devices, such as in resetting or enabling remote access.
+
+## mst Synopsis - Linux
+
+```
+mst <command> [switches]
+```
+
+mst Commands and Switches Description - Linux
+
+| mst start [-- with_msix] [-- with_unknown] [-- with_i2cdev] [-- with_lpcdev] [-- with_fpga] [-- with_fpga_fw_acc ess   | Create special les that represent NVIDIA devices in directory /dev/mst. Load appropriate kernel modules and saves PCI conguration headers in directory /var/mst_pci. After successfully completion of this command the MST driver is ready to work. You can congure the start command by editing the conguration le: /etc/mft/mst.conf, for example you can rename you devices. Options: --with_msix: Create the msix device. --with_unknown: Do not check if the device ID is supported. --with_i2cdev: Create Embedded I2C master --with_fpga: Create MST device for the attached FPGA card (Access via Driver) --with_fpga_fw_access: Create an extended MST device for   |
+|------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| mst stop [--force]                                                                                                     | Stop the MST driver service, remove all special les/ directories and unload kernel modules. Options: --force: Force try to stop mst driver even if it's in use.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| mst restart [-- with_msix] [-- with_unknown] [-- with_i2cdev] [-- with_lpcdev] [--                                     | Just like "mst stop" followed by "mst start [--with_msix] [-- with_unknown] [--with_i2cdev] [--with_lpcdev] [-- with_fpga] [-- with_fpga_fw_access]"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+
+| with_fpga] [-- with_fpga_fw_acc ess]                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| mst server start [port-p <port> [-s <passphrase>]    | Start mst MST server to allow incoming connection. The default port is 23108. Use the '-s'ag to dene the passphrase used by the server. If no passphrase is provided, a random one will be generated.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| mst server stop                                      | Stop the mst server.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| mst remote add <hostname>[:port] [-s <passphrase>]   | Establish a connection with a specied host on a specied port. The default port is 23108. Add devices on a remote peer to a local devices list. <hostname> may be the host name as well as an IP address. Use the '-s'ag to provide the host's passphrase. If no passphrase is provided, you will be prompted to insert one.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| mst remote del <hostname>[:port]                     | Remove all remote devices on specied hostname. <hostname>[:port] should be specied exactly as in the "mst remote add" command.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| mst ib add [OPTIONS] [local_hca_id] [local_hca_port] | Add devices found in the IB fabric for inband access. Requires OFED installation and an active IB link. If local_hca_id and local_hca_port are given, the IB subnet connected to the given port is scanned. Otherwise, the default subnet is scanned. Options: --discover-tool <discover-tool>: The tool that is used to discover the fabric. Supported tools: ibnetdiscover, ibdiagnet. default: ibdiagnet --add-non-mlnx: Add non NVIDIA nodes. --topo-le <topology-le>: A prepared topology le which describes the fabric. For ibnetdiscover: provide an output of the tool. For ibdiagnet: provide LST le that ibdiagnet generates. --use-ibdr: Access by direct route MADs. Available only when using ibnetdiscover tool, for SwitchX and ConnectIB devices. NOTE: If a topology le is specied, device are taken from it. Otherwise, a discover tool is run to discover the fabric. |
+| mst ib del                                           | Remove all inband devices.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+
+| mst cable add [OPTIONS] [params]   | Add the cables that are connected to 5th generation devices. There is an option to add the cables found in the IB fabric for Cable Info access, requires WinOF-2 installation and active IB links. If local_hca_id and local_hca_port are given, the IB subnet connected to the given port is scanned. Otherwise, all the devices will be scanned. Options: --with_ib: Add the inband cables in addition to the local PCI devices. params: [local_hca_id] [local_hca_port]   |
+|------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| mst cable del                      | Remove all cable devices.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| mst status                         | Print current status of NVIDIA devices Options: -v run with high verbosity level (print more info on each device)                                                                                                                                                                                                                                                                                                                                                            |
+| mst save                           | Save PCI conguration headers in directory /var/mst_pci.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| mst load                           | Load PCI conguration headers from directory /var/mst_pci.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| mst version                        | Print the version info                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+
+## Using mst.conf File in Linux
+
+Edit the /etc/mft/mst.conf conguration le to congure the start operation in Linux (only).
+
+The conguration le consists of lines of rules. Every line will be a rule for mst start. It must be valid, and the rules should be unique. There should also be no duplication of new names and/or serials.
+
+The rule general format is the following:
+
+$OPCODE $PARAMS
+
+mst start Supported OPCODES
+
+| OPCO DE   | Denition            | Description                                                                                                                |
+|-----------|---------------------|----------------------------------------------------------------------------------------------------------------------------|
+| RENA ME   | renames mst devices | Rule format: RENAME $TYPE $NEW_NAME $ID Supported types: # MTUSB (where $ID is the iSerial) Example: RENAME USB my 0x2A4C. |
+
+| OPCO DE   | Denition   | Description                                                                                                                 |
+|-----------|------------|-----------------------------------------------------------------------------------------------------------------------------|
+|           |            | Eect: MTUSB with serial 0x2A4C will be renamed to /dev/mst/mymtusb-1 (always mtusb-1 will be concatenated to the new name). |
+
+## Examples of mst Usage - Linux
+
+To start the mst driver service:
+
+```
+# mst start Starting MST (Mellanox Software Tools) driver set Loading MST PCI module - Success Loading MST PCI configuration module - Success Create devices MTUSB1 USB to I2C Bridge - Success
+```
+
+To stop the service:
+
+```
+Success# mst stop Stopping MST (Mellanox Software Tools) driver set Unloading MST PCI module - Success
+```
+
+To print the current status of NVIDIA devices:
+
+```
+# mst status MST modules: ------------MST PCI module loaded MST PCI configuration module loaded MST devices:
+```
+
+------------
+
+```
+/dev/mst/mt4099_pciconf0             - PCI configuration cycles access. domain:bus:dev.fn

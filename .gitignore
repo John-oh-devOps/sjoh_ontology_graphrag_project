@@ -1,0 +1,20 @@
+# Virtual Environments (Exclude all 3 venvs)
+.*_venv/
+*_venv/
+.docling_venv/
+.trainai_venv/
+.graphrag_venv/
+
+# Python Cache & Logs
+__pycache__/
+*.pyc
+*.log
+
+# Sensitive Files & API Keys
+.env
+*.env
+
+# OS/IDE Files
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,6 @@
+ENTITY: OntologyKnowledgeBase (UNKNOWN_CATEGORY)
+TECHNICAL DEFINITION: Structured representation of the hardware components and operations related to generating firmware images.
+RULES: None
+
+CONNECTIONS: None
+

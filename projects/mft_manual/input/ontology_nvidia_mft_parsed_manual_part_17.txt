@@ -1,0 +1,7 @@
+= 0
+```
+
+Step 2. Disable the Split Mode in a Remotely Managed Switch.
+
+```
+# mlxconfig -d <device> set SPLIT_MODE

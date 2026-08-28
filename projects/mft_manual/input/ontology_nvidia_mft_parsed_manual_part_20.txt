@@ -1,0 +1,199 @@
+= "http://www.mellanox.com/config" > <nv_kdnet_data> <!-- Legal Values: False/True --> <kdnet_en>True</kdnet_en> </nv_kdnet_data> </config> #mlxconfig xml2raw /tmp/template.xml /tmp/confs.raw Saving output... Done! #cat /tmp/confs.raw MLNX_RAW_TLV_FILE 0x03000004 0x00000085 0x00000000 0x80000000
+```
+
+## mlxcong xml2bin Command
+
+The xml2bin command is an easy way to generate a binary le that contains a binary dump of congurations. The input for the command is an XML le that contains the data of the required congurations. To generate an XML le and ll it with the desired values, run the commands from Section 2.4.10, and then use the xml2bin command to generate a binary le.
+
+Example:
+
+```
+#mlxconfig xml2bin /tmp/template.xml /tmp/confs.bin Saving output... Done! # hexdump -C /tmp/confs.bin 00000000 80 00 00 00 |....|
+```
+
+## mlxcong create\_conf Command
+
+The create\_conf command assists in creating an NV conguration le that can be used for LifeCycle and Secure Firmware Updates purposes. The ow for creating a conguration le is the same as the ow for xml2bin. The user must provide the command with an XML le containing the required congurations and their values. The command can sign the conguration le, if the user provides a private key and UUID. The sign result will be appended to the end of the conguration le. If no private key and UUID are provided, the tool will compute an SHA256/SHA512 digest and append it to the le. The generated signature will be used by the rmware for authentication purposes.
+
+<!-- image -->
+
+<!-- image -->
+
+## Note
+
+Currently the only supported NV congurations types are CS tokens, Debug tokens, BTC tokens, and MLNX ID which are used for Secure Firmware Updates. Additionally, it supports two RSA keys of 2048 or 4096 bits length for all tokens except BTC which supports only 4096 bits.
+
+## Note
+
+The NV congurations les must have the applicable\_to conguration.
+
+## Examples:
+
+# mlxconfig create\_conf --private\_key privatekey.pem --key\_uuid "29ee36ee-13b7-11e7-83de-0cc47a6d39d2" /tmp/template.xml /tmp/nvconf.bin Saving output...
+
+```
+Done! # mlxconfig create_conf --private_key privatekey.pem --key_uuid "29ee36ee-13b7-11e7-83de-0cc47a6d39d2" /tmp/template.xml /tmp/nvconf.bin --openssl_engine pkcs11 --openssl_key_id "pkcs11:serial=0123456789abcdef;token=My%20token%201;type=private;object=example_pkey;id=%12%34% --key_uuid "e0129552-13ba-11e7-a990-0cc47a6d39d2" /tmp/template.xml /tmp/nvconf.bin Saving output... Done!
+```
+
+## mlxcong apply Command
+
+The apply command can be used to apply the NV congurations les to the rmware using the apply command. Only Firmware that supports applying congurations les can be used.
+
+Example:
+
+```
+# mlxconfig -d /dev/mst/mt4115_pciconf0 apply /tmp/nvconf.bin Applying... Done!
+```
+
+## MFT Supported Congurations and Parameters
+
+<!-- image -->
+
+- Note
+
+The list of MFT Supported Congurations and Parameters is available by running the 'mlxconfig -d &lt;device&gt; show\_confs' command.
+
+## Note
+
+Before setting the number of VFs in SR-IOV, make sure your system can support that number of VFs. If your hardware and software cannot support that number, this may cause your system to cease working. Therefore, mlxcong protects the user by making sure that when setting SR-IOV
+
+parameters, for ConnectX-3 and ConnectX-3 Pro, the value of NUM\_OF\_VFS*PCI\_BAR\_SIZE (1)  must not exceed 512. For 5th generation devices (Group II devices), however, the value is dependent on the rmware. Also, NUM\_OF\_VFS must not exceed the limit dened by the rmware (127 VFs upper bound). The same calculation applies to BAR size settings.
+
+(1) . PCI\_BAR\_SIZE refers to the PCI BAR size per function, either physical or virtual.
+
+## Note
+
+In case there were no server booting after enabling SR-IOV, please refer to Troubleshooting.
+
+## Note
+
+Support was added to set some of the parameters in mlxcong in textual values in addition to the numerical values that are still supported. For example: LINK\_TYPE\_P1 can be set as follows: LINK\_TYPE\_P1=ETH, instead of: LINK\_TYPE\_P1=2
+
+Note that the textual values are case insensitive (either 'True' or 'true' are accepted).
+
+## int - Firmware Burning Tool
+
+The int (Flash interface) utility performs the following functions:
+
+- Burns a binary rmware image to the Flash device attached to an adapter or a switch device.
+- Burns an Expansion ROM image to the Flash device attached to adapters.
+- Queries for rmware attributes (version, GUIDs, UIDs, MACs, PSID, etc.)
+- Enables executing various operations on the Flash memory from the command line (for debug/production).
+- Disables/enables the access to the device's hardware registers, and changes the key used for enabling. This feature is functional only if the burnt rmware supports it.
+
+## int Synopsis
+
+```
+flint [OPTIONS] <command> [parameters...]
+```
+
+## Tool Options
+
+| --allow_rom_change   | Allows burning/removing a ROM to/from Firmware image when product version is present.                                                                        |
+|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -banks <banks>       | Set the number of attached ash devices (banks)                                                                                                               |
+| -blank_guids         | Burn the image with blank GUIDs and MACs (where applicable). These values can be set later using the "sg" command (see details below). Commands aected: burn |
+| -clear_semaphore     | Force clear the ash semaphore on the device. No command is allowed when thisag is used.                                                                      |
+
+|                                           | NOTE: May result in system instability or ash corruption if the device or another application is currently using the ash. Exercise caution.                                                                                                                                                                    |
+|-------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| --cpu_util <CPU_UTIL>                     | Use thisag to reduce CPU utilization while burning, Windows only. Legal values are from 1 (lowest CPU) to 5 (highest CPU)                                                                                                                                                                                      |
+| -d[evice] <device>                        | Device ash is connected to. Commands aected: all                                                                                                                                                                                                                                                               |
+| -dual_image                               | Make the burn process burn two images on ash (previously default algorithm). Current default failsafe burn process burns a single image (in alternating locations). Commands aected: burn                                                                                                                      |
+| -ash_params <type,log2size,num_of_ ashes> | Use the given parameters to access the ash instead of reading them from the ash. Supported parameters: Type: The type of the ash, such as: M25PXxx, M25Pxx, SST25VFxx, W25QxxBV, W25Xxx, AT25DFxxx, S25FLXXXP log2size: The log2 of the ash size num_of_ashes: the number of the ashes connected to the device |
+| --ashed_version                           | When specied, only ashed fw version is fetched Commands aected: query                                                                                                                                                                                                                                          |
+| -guid <GUID>                              | GUID base value. 4 GUIDs are automatically assigned to the following values: guid -> node GUID guid+1 -> port1 guid+2 -> port2 guid+3 -> system image GUID NOTE: port2 guid will be assigned even for a single port HCA - The HCA ignores this value. Commands aected: burn, sg                                |
+| -guids <GUIDs...>                         | 4 GUIDs must be specied here. The specied GUIDs are assigned to the following elds, repectively: node, port1, port2 and system image GUID. NOTE: port2 guid must be specied even for a single port HCA. The HCA ignores this value. It can be set to 0x0. Commands aected: burn, sg                            |
+| -h[elp]                                   | Prints this message and exits                                                                                                                                                                                                                                                                                  |
+
+| -hh                            | Prints extended command help                                                                                                                                                               |
+|--------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| --hmac_key <hmac_key>          | Path to the le containing the HMAC key (For FS4 image only).                                                                                                                               |
+| --hsm                          | Flag to use with sign command. Will use HSM HWfor encryption operations.                                                                                                                   |
+| -i[mage] <image>               | Binary image le. Commands aected: burn, verify                                                                                                                                             |
+| --ignore_dev_data              | Do not attempt to take device data sections from device (sections will be taken from the image. FS3 image only). Commands aected: burn                                                     |
+| --key_uuid <uuid_le>           | UUID matching the given private key to be used by the sign command                                                                                                                         |
+| --key_uuid2 <uuid_le>          | UUID matching the given private key to be used by the sign command                                                                                                                         |
+| -log <log_le>                  | Prints the burning status to the specied log le                                                                                                                                            |
+| --low_cpu                      | When specied, cpu usage will be reduced. Run time might be increased Commands aected: query                                                                                                |
+| -mac <MAC>1                    | MAC address base value. 2 MACs are automatically assigned to the following values: mac -> port1 mac+1 -> port2 Commands aected: burn, sg                                                   |
+| -macs <MACs...>1               | 2 MACs must be specied here. The specied MACs are assigned to port1, port2, respectively. Commands aected: burn, sg NOTE: -mac/-macs ags are applicable only for NVIDIA Ethernet products. |
+| -no                            | Non-interactive mode - assume answer "no" to all questions. Commands aected: all                                                                                                           |
+| -no_ash_verify                 | Do not verify each write on the ash.                                                                                                                                                       |
+| --no_fw_ctrl                   | Do not attempt to work with the rmware Ctrl update commands.                                                                                                                               |
+| -nofs                          | Burns image in a non failsafe manner.                                                                                                                                                      |
+| --openssl_engine <engine name> | Name of the OpenSSL engine to be used by the sign/rsa_sign commands to work with the HSM hardware via OpenSSL API                                                                          |
+
+<!-- image -->
+
+|                                 | Warning Please be aware that OpenSSL engine will be deprecated in the next release.                                                                                                                                          |
+|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| --openssl_key_id <key>          | Key identication string to be used by the sign/rsa_sign commands to work with the HSM hardware via OpenSSL API                                                                                                               |
+| --output_le <string>            | Output le name for exporting the public key from PEM/BIN.                                                                                                                                                                    |
+| - override_cache_replace ment 2 | Allow accessing the ash even if the cache replacement mode is enabled. NOTE: Thisag is often referred to as -ocr NOTE: Thisag is intended for advanced users only. Running in this mode may cause the rmware to hang.        |
+| --private_key <key_le>          | Path to PEM formatted private key to be used by the sign command                                                                                                                                                             |
+| --private_key_label <string>    | Flag to use with sign/import_hsm_key commands.                                                                                                                                                                               |
+| --private_key2 <key_le>         | Path to PEM formatted private key to be used by the sign command                                                                                                                                                             |
+| -qq                             | Run a quick query. When specied, int will not perform full image integrity checks during the query operation. This may shorten execution time when running over slow interfaces (e.g., I2C, MTUSB-1). Commands aected: query |
+| -s[ilent]                       | Do not print burn progress yer. Commands aected: burn                                                                                                                                                                        |
+| -striped_image                  | Use thisag to indicate that the given image le is in a "striped image" format. Commands aected: query verify                                                                                                                 |
+| -uid <UID>                      | 5th Generation (Group II) devices only. Derive and set the device's base UID. GUIDs and MACs are derived from the given base UID according to NVIDIA Methodologies. Commands aected: burn, sg                                |
+| -use_dev_rom                    | Save the ROM which exists in the device (FS3 and FS4 image only). Commands aected: burn                                                                                                                                      |
+
+| --use_fw                  | Access to ash using FW (ConnectX-3/ConnectX-3 Pro device only). Commands aected: all            |
+|---------------------------|-------------------------------------------------------------------------------------------------|
+| -use_image_guids          | Burn (guids/uids/macs) as appears in the given image. Commands aected: burn                     |
+| -use_image_ps             | Burn vsd as appears in the given image - do not keep existing VSD on ash. Commands aected: burn |
+| -use_image_rom            | Do not save the ROM which exists in the device. Commands aected: burn                           |
+| --user_password <string>  | Flag to use with HSM HWfor encryption operations.                                               |
+| -v                        | Version info.                                                                                   |
+| -vsd <string>             | Write this string, of up to 208 characters, to VSD when burn.                                   |
+| -y[es]                    | Non interactive mode - assume answer "yes" to all questions. Commands aected: all               |
+| --linkx                   | Burn or query the cable device connected to the host.                                           |
+| --aws_hsm                 | Flag for the rsa_sign command                                                                   |
+| --cert_chain_index        | Use thisag to specify the certicate location. The acceptable values are 0-7 (default - 0).      |
+| --i2c_secondary <address> | Change the I 2 C secondary address.                                                             |
+| --run_module_image        | Use thisag to switch FW banks on the module. By default, the command is not performed.          |
+| -- commit_module_image    | Use thisag to switch committed bank on the module. By default, the command is not performed.    |
+
+<!-- image -->
+
+## Note
+
+The -mac and -macs options are applicable only to NVIDIA Ethernet adapter and switch devices.
+
+<!-- image -->
+
+## Note
+
+When accessing SwitchX via I 2 C or PCI, the -override\_cache\_replacement ag must be set.
+
+## Command Parameters
+
+The int utility commands are:
+
+## Common Firmware Update and Query
+
+| b[urn]          | Burn ash                                                                                                 |
+|-----------------|----------------------------------------------------------------------------------------------------------|
+| q[uery] [full]  | Query misc. ash/rmware characteristics, use "full" to get more information.                              |
+| v[erify]        | Verify entire ash                                                                                        |
+| swreset         | SWreset the target unmanaged switch device. This command is supported only in the In-Band access method. |
+| sign_with _hmac | Sign image with HMAC.                                                                                    |
+
+## Expansion ROM Update:
+
+| brom <ROM-le>   | Burn the specied ROM le on the ash.   |
+|-----------------|---------------------------------------|
+| drom            | Remove the ROM section from the ash.  |
+| rrom <out-le>   | Read the ROM section from the ash.    |
+| qrom            | Query ROM in a given image.           |
+
+## Initial Burn, Production:
+
+| bb   | Burn Block - Burns the given image as is. No checks are done. Note: The MFT 'bb' option is an advancedag used ONLY for production ows. It is NOT recommend to use it, as it can cause unrecoverable rmware burning failures.   |
+|------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+
+|                                                       | Note: FwBurnBlock is not supported any longer in FS3 and up images.   |
+|-------------------------------------------------------|-----------------------------------------------------------------------|
+| sg [guids_num

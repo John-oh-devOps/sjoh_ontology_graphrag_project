@@ -1,0 +1,152 @@
+= (if empty, the SM cong directory will be: /var/cache/opensm/ )
+- sm\_conf\_le\_path=&lt;opensm conguration le full path&gt; (default /etc/opensm/opensm.conf )
+
+## mlxfwmanager - Firmware Update and Query Tool
+
+The mlxfwmanager is a rmware update and query utility which scans the system for available NVIDIA devices (only mst PCI devices) and performs the necessary rmware updates.
+
+For further information on rmware update, please refer to Booting HCA Device in Livesh Mode.
+
+<!-- image -->
+
+## Note
+
+The examples throughout the document use pci 'bus.dev.fn' format. However, all the examples are inter-changeable with the mlxfwmanager -d /dev/mst/&lt;device&gt; format.
+
+## mlxfwmanager Synopsis
+
+```
+# [-d|--dev DeviceName] [-h|--help] [-v|--version] [--query] [-query-format Format] [-u|--update] [-i|--image-file FileName] [D|--image-dir DirectoryName] [-f|--force] [-y|--yes] [--no] [-clear-semaphore] [--exe-rel-path] [-l|--list-content] [--archivenames] [--nofs] [--log] [-L|--log-file LogFileName] [--noprogress] [-o|--outfile OutputFileName] [--online] [--online query-psid PSIDs] [--key key] [--download DirectoryName] [-downloaddefault ] [--get-downloadopt OPT] [--download-device
+```
+
+```
+Device] [--download-os OS] [--download-type Type] [--ssl-
+```
+
+```
+certificate Certificate] [--no_fw_ctrl]
+```
+
+## where:
+
+| -d&#124;--dev DeviceName          | Perform operation for specied mst device(s). Run 'mst status' command to list the available devices. Multiple devices can be specied delimited by semicolons. A device list containing semicolons must be quoted.                   |
+|-----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -h&#124;--help                    | Show this message and exit.                                                                                                                                                                                                         |
+| -v&#124;--version                 | Show the executable version and exit.                                                                                                                                                                                               |
+| --query                           | Query device(s) info                                                                                                                                                                                                                |
+| --query-format Format             | (Query&#124;Onlinequery)outputformat,XML&#124;Text-defaultText                                                                                                                                                                      |
+| -u&#124;--update                  | Update rmware image(s) on the device(s).                                                                                                                                                                                            |
+| -i&#124;--image-le FileName       | Specied image le to use.                                                                                                                                                                                                            |
+| -D&#124;--image-dir DirectoryName | Specied directory instead of default to locate image les.                                                                                                                                                                           |
+| -f&#124;--force                   | Force image update                                                                                                                                                                                                                  |
+| -y&#124;--yes                     | Answer is yes in prompts                                                                                                                                                                                                            |
+| --no                              | Answer is no in prompts                                                                                                                                                                                                             |
+| --clear-semaphore                 | Force clear the ash semaphore on the device, No command is allowed when thisag is used. NOTE: May result in system instability or ash corruption if the device or another application is currently using the ash. Exercise caution. |
+| --exe-rel-path                    | Use paths relative to the location of the executable                                                                                                                                                                                |
+| -l&#124;--list-content            | List le/Directory content, used with --image-dir and --image- le ags                                                                                                                                                                |
+| --archive-names                   | Display archive names in listing                                                                                                                                                                                                    |
+| --nofs                            | Burn image in a non failsafe manner                                                                                                                                                                                                 |
+| --log                             | Create log le                                                                                                                                                                                                                       |
+| -L&#124;--log-le LogFileName      | Use specied log le                                                                                                                                                                                                                  |
+| --no_fw_ctrl                      | Do not use rmware Ctrl update                                                                                                                                                                                                       |
+
+| --no-progress                  | Do not show progress                                                                                       |
+|--------------------------------|------------------------------------------------------------------------------------------------------------|
+| -o&#124;--outle OutputFileName | Write to specied output le                                                                                 |
+| --online                       | Fetch required FW images online from NVIDIA server                                                         |
+| --online-query-psid PSIDs      | Query FW info, PSID(s) are comma separated                                                                 |
+| --key key                      | Key for custom download/update                                                                             |
+| --download DirectoryName       | Download les from server to a specied directory                                                            |
+| --download-default             | Use Default values for download                                                                            |
+| --get-download-opt OPT         | Get download options for OS or Device Options are: OS, Device                                              |
+| --download-device Device       | Use '--get-download-opt Device' option to view available devices for device specic downloads               |
+| --download-os OS               | Only for self_extractor download: Use '--get-download-opt OS' option to view available OS for sfx download |
+| --download-type Type           | MFA &#124; self_extractor - default All                                                                    |
+| --ssl-certicate Certicate      | SSL certicate for secure connection                                                                        |
+
+## Querying the Device
+
+To query a specic device, use the following command line:
+
+```
+# mlxfwmanager -d <device> --query
+```
+
+To query all the devices on the machine, use the following command line:
+
+```
+# mlxfwmanager --query
+```
+
+Examples:
+
+Query the device.
+
+```
+mlxfwmanager -d 09 : 00.0 --query Querying Mellanox devices firmware ... Device # 1 : ----------Device Type:     ConnectX3 Part Number:     MCX354A-FCA_A2-A4 Description:     ConnectX3 VPI adapter card; dual-port QSFP; FDR IB (56Gb/s) and 40GigE; PCIe3. 0 x8 8GT/s; RoHS R6 PSID:            MT_1020120019 PCI Device Name: 0000 : 09 : 00.0 Port1 GUID:      0002c9000100d051 Port2 MAC:       0002c9000002 Versions:        Current      Available FW 2.31 . 5050 2.32 . 5000 Status: Update required ---------Found 1 device(s) requiring firmware update. Please use -u flag to perform the update.
+```
+
+Query all the devices.
+
+```
+Querying Mellanox devices firmware ... Device # 1 : ----------Device Type:     ConnectIB Part Number:     MCB192A-FCA_A1 Description:     Connect-IB Host Channel Adapter; single-port QSFP; FDR 56Gb/s; PCIe2. 0 x16; RoHS R6 PSID:            MT_1220110030
+```
+
+PCI Device Name: /dev/mst/mt4113\_pciconf0
+
+Port1 GUID:      0002c903002ef500
+
+Port2 GUID:      0002c903002ef501
+
+Versions:        Current         Available
+
+FW
+
+2.11 . 1258
+
+10.10 . 4000
+
+Status: Update required
+
+Device # 2 :
+
+----------
+
+Device Type:     ConnectX3
+
+Part Number:     MCX354A-FCA\_A2-A4
+
+Description:     ConnectX-
+
+3 VPI adapter card; dual-port QSFP; FDR
+
+IB (56Gb/s) and 40GigE; PCIe3.
+
+0 x8 8GT/s; RoHS R6
+
+PSID:            MT\_1020120019
+
+PCI Device Name: /dev/mst/mt4099\_pci\_cr0
+
+Port1 GUID:      0002c9000100d051
+
+Port2 MAC:       0002c9000002
+
+Versions:        Current        Available
+
+FW
+
+2.31 . 5050
+
+2.32 . 5000
+
+Status: Update required
+
+---------
+
+Found 2 device(s) requiring firmware update. Please use -u flag to perform the update.
+
+## Query XML:
+
+```
+mlxfwmanager --query --query-format XML <Devices> <Device pciName

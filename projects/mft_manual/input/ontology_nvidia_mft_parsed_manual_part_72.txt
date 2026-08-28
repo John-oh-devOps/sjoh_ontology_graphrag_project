@@ -1,0 +1,24 @@
+ENTITY: /dev/mst/mft (hardware component)
+TECHNICAL DEFINITION: PCI Express device used for managing MST (Multi-Stage Transmit) interfaces. It manages communication between different stages of transmission over the network.
+RULES: manages communication
+
+CONNECTIONS: /dev/mst/mft: 23108 -> chip revision is -> B0, /dev/mst/mft: 23108 , @dev@mst@mt4099_pci_cr0 -> fw version - FW release date -> 2.32 . 1092, 17.8 . 2014, /dev/mst/mft: 23108 , @dev@mst@mtusb -1 -> connection to mthUSB-1 device interface -> mthUSB-1, `flint -d` command execution on client side -> remote access and monitor MST devices -> /dev/mst/mft
+
+ENTITY: Remote MST devices:  (hardware component)
+TECHNICAL DEFINITION: A list of mst devices managed by the /dev/mst/mft. Represents the different stages/stations in communication.
+RULES: None
+
+CONNECTIONS: None
+
+ENTITY: flint -d command on client side (utility command)
+TECHNICAL DEFINITION: A utility/script to remotely access and monitor the MST device information and firmware version from the client side machine, which is connected via PCIe link to /dev/mst/mft.
+RULES: None
+
+CONNECTIONS: client-side /flint -d command execution -> monitoring MST communication stages/stations -> /dev/mst/mft: 23108
+
+ENTITY: `mthUSB-1 device interface` (hardware component)
+TECHNICAL DEFINITION: A client-side USB device that connects to the mst system. This command establishes communication between it and an MST management station.
+RULES: None
+
+CONNECTIONS: /dev/mst/mft: 23108 , @dev@mst@mtusb -1 -> connections to client-side USB device -> `mthUSB-1 device interface`
+

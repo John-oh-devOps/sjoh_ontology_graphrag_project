@@ -1,0 +1,7 @@
+= 1 Device # 1 : ----------Device type:   ConnectX3Pro PCI device:    /dev/mst/mt4103_pciconf0 Configurations:             Next Boot     New BOOT_OPTION_ROM_EN_P1     False( 0 )      True( 1 ) BOOT_RETRY_CNT_P1 0 3 LEGACY_BOOT_PROTOCOL_P1 2 1 Apply new Configuration? ? (y/n) [n] : y Applying... Done! -I- Please reboot machine to load new configurations.
+```
+
+Example: Congure VLAN ID to 3 on port 2
+
+```
+# mlxconfig -d /dev/mst/mt4119_pciconf0 set BOOT_VLAN

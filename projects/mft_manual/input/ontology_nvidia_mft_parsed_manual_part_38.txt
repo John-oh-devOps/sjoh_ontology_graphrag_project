@@ -1,0 +1,165 @@
+= Recv Qpc gvmi 0000 QP Index 0000000b 0 . b8eccd02 00000000 d8f5cd02 00000000 1 . d0010000 00000000 40000000 00000000 2 . e0e03903 00000000 f0e03903 00000000 3 . 00000000 00000000 00000000 00000000 --------------------------
+```
+
+SRQ
+
+- Opened QPs:
+- Dump WQs:
+
+```
+# wqdump -d /dev/mst/mt4115_pciconf0 --source Srq --dump all_valid_qpns Numbers of valid contexts (in the range 0x0 -0xffffff ): gvmi 0x0000 index 0x00000060 gvmi 0x0000 index 0x00000061 gvmi 0x0000 index 0x00000066
+```
+
+```
+0x00000066 # wqdump -d /dev/mst/mt4117_pciconf0 --source Srq --dump wq --qp 0x60 [Element Index 0 ] -------------- SRQ Next ------------------next_wqe_index : 0x1 signature : 0x0 -------------- scatter entry ( 0 ) ---------------byte_count : 0x0 wqe_inline : 0x0 local_key : 0x0 local_address_63_32 : 0x0 local_address_31_0 : 0x0 [Element Index 0x1 ] -------------- SRQ Next ------------------next_wqe_index : 0x0 signature : 0x0 -------------- scatter entry ( 0 ) ---------------byte_count : 0x0 wqe_inline : 0x0 local_key : 0x0 local_address_63_32 : 0x0
+```
+
+```
+local_address_31_0 : 0x0
+```
+
+## CMAS
+
+- Opened contexts from some CMAS type (CMAS\_EQ\_BUFF for ex):
+- Dump raw data:
+
+```
+#wqdump -d /dev/mst/mt4119_pciconf0 --source CMAS_EQ_BUFF --dump ALL_VALID_QPNS Numbers of valid contexts (in the range 0x0 -0xffffff ): gvmi 0x0000 index 0x00000002 gvmi 0x0000 index 0x00000010 gvmi 0x0000 index 0x00000011 gvmi 0x0000 index 0x00000012 gvmi 0x0000 index 0x00000013 gvmi 0x0000 index 0x00000014 gvmi 0x0000 index 0x00000015
+```
+
+```
+# wqdump -d /dev/mst/mt4119_pciconf0 --source CMAS_EQ_BUFF --dump QP --qp 0x15 --format raw CMAS gvmi 0000 CMAS Index 00000015 0 . 80000002 00000000 00000000 e4f80000 1 . 00000000 00000000 00000000 00000000 2 . 00000000 00000000 00000000 00000000 3 . 00000000 00000000 00000000 00000000 --------------------------
+```
+
+## mlxmdio Utility
+
+The mlxmdio tool is used to read/write MDIO registers (Clause 45) on Boards with externally managed PHY.
+
+## mlxmdio Usage
+
+To run mlxmdio, use the following line:
+
+```
+# mlxmdio -d mst_dev -m phy_addr:dev_addr -g mdio_gw -a addr[:data] [-r size] [-w input_file]
+```
+
+where:
+
+| -d <device>       | mst device                                                                                                                      |
+|-------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| -m <mdio_id>      | The mdio id of the target device in phy_addr:dev_addr format.                                                                   |
+| -a <addr[:dat a]> | Access a single MDIO reg. If data is specied, the reg is written, Otherwise, it is read. Addr and data should be in hex format. |
+| -g <mdio_gw >     | Select which mdio gateway <0..10> to use.                                                                                       |
+| -c <clause>       | Select which clause to use: 22: clause 22. 45: clause 45 (Default).                                                             |
+| -r <size>         | Read a block of <size> 16-bit words (max size 64)                                                                               |
+| -w <input_l e>    | Write a block from <input_le>. Every line of input le should be addr:data in hex.                                               |
+| -h                | Show usage.                                                                                                                     |
+| -v                | Show tool version.                                                                                                              |
+
+## Methods for Sending MDIO Transactions
+
+mlxmdio will attempt to send the MDIO transaction through a rmware interface if supported (on supported devices only). The mdio gateway values should be in the range of 0..10.
+
+## Note
+
+Sending MDIO transactions via FW requires specication of the PCI device.
+
+Example:
+
+To read mlxmdio register, run the following command:
+
+```
+# mlxmdio -d /dev/mst/mt4123_pciconf0 -m 0x7 : 0x1 -a 0x0 -g 6
+```
+
+To write mlxmdio register, run the following command:
+
+```
+# mlxmdio -d /dev/mst/mt4123_pciconf0 -m 0x7 : 0x1 -a 0x0 : 0x0124 -g 6
+```
+
+To read block of 5 sequential operations through mlxmdio register, run the following command:
+
+```
+# mlxmdio -d /dev/mst/mt4123_pciconf0 -m 0x7 : 0x1 -a 0x14 -g 6 -r 5 0x0014 : 0x0010 0x0015 : 0x0003 0x0016 : 0x0030 0x0017 : 0x0040 0x0018 : 0x0050
+```
+
+## Note
+
+```
+The address of the beginning of the block should be provided with the "-a" ag (e.g., -a 0x14 ).
+```
+
+To write block of operations through mlxmdio register, run the following command:
+
+```
+# mlxmdio -d /dev/mst/mt4123_pciconf0 -m 0x7 : 0x1 -g 6 -w input.txt
+```
+
+## Note
+
+Every line of the input le should be formatted as addr:data in hex. The address of every line is not necessarily in a sequential order.
+
+An example of the input le:
+
+0x0017:0x0040
+
+0x0014:0x0010
+
+0x0015:0x0003
+
+0x0018:0x0050
+
+0x0016:0x0030
+
+## mlxreg Utility
+
+The mlxreg utility allows users to obtain information regarding supported access registers, such as their elds and attributes. It also allows getting access to register data from rmware and setting access register data on rmware.
+
+Registers can be get/set in unknown (RAW) mode by providing register ID and length.
+
+<!-- image -->
+
+## Note
+
+Unknown (RAW) mode is risky as no checks are performed, please consult with Support before using it.
+
+## mlxreg Usage
+
+mst driver must be started prior to running mlxreg tool.
+
+Some access registers depend on setup conguration such as link up/down. Invalid setup may cause failures.
+
+To run mlxreg, use the following line:
+
+```
+mlxreg [options]
+```
+
+where:
+
+| -h &#124;--help                | Displays help message.                                     |
+|--------------------------------|------------------------------------------------------------|
+| -v &#124;--version             | Displays version info.                                     |
+| -d &#124;--device <device>     | Performs operation for a specied mst device.               |
+| -a &#124;--adb_le <adb_le>     | An external ADB le                                         |
+| --reg_name <reg_name>          | Known access register name                                 |
+| --reg_id <reg_ID>              | Access register ID                                         |
+| --reg_len <reg_length>         | Access register layout length (bytes)                      |
+| -i &#124;--indexes <idxs_vals> | Register indexes                                           |
+| -g &#124;--get                 | Register access GET                                        |
+| -s &#124;--set <reg_dataStr>   | Register access SET                                        |
+| --show_reg <reg_name>          | Prints the elds of a given reg access (must have reg_name) |
+| --show_regs                    | Prints all available access registers                      |
+
+| --yes                           | Non-interactive mode, answer yes to all questions                              |
+|---------------------------------|--------------------------------------------------------------------------------|
+| --i2c_secondary <i2c_secondary> | I 2 C secondary address                                                        |
+| -w &#124;--overwrite            | Set only specied elds, set unspecied elds to zero (only valid for SET command) |
+
+## Examples:
+
+Show all available access registers (the example below shows a sample of the whole list):
+
+```
+mlxreg -d /dev/mst/mt4115_pciconf0 --show_regs Available Access Registers ==================================================================

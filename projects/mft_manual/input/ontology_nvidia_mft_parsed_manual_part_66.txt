@@ -1,0 +1,24 @@
+ENTITY: mtusb1 (Hardware Component)
+TECHNICAL DEFINITION: A specific device identifier for an MTUSB cable board connected to a host through an MTUSB adapter.
+RULES: None
+
+CONNECTIONS: None
+
+ENTITY: mtusb-1_cable (Tool/Utility Command)
+TECHNICAL DEFINITION: Command used to query detailed information about the firmware version, development ID, device type and other technical details of the specified cable board.
+RULES: None
+
+CONNECTIONS: mtusb1 -> used with -> mst_status, mtusb-1_cable -> queries -> cable data directly via i2c
+
+ENTITY: mlxcables (Tool/Utility Command)
+TECHNICAL DEFINITION: Command used to query detailed information about the mtusb cable board and its firmware version, technology, compliance, and cable length.
+RULES: None
+
+CONNECTIONS: mtusb-1_cable -> queries for specific address -> mlxcables -d mtusb-1_cable -r -p 0 -o 165 -l 3 Page[ 0 ].Byte[ 165 ]
+
+ENTITY: mst_status (Tool/Utility Command)
+TECHNICAL DEFINITION: Shows the status of MST (Multi-Stack Translation) devices that include the mtusb cable board, providing a summary of the available cables.
+RULES: None
+
+CONNECTIONS: mtusb1 -> added with -> mst cable add, cable board -> present in status -> mst_status
+

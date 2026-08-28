@@ -1,0 +1,6 @@
+ENTITY: CPU (Central Processing Unit)
+TECHNICAL DEFINITION: The CPU (Central Processing Unit) is a crucial hardware component in the system. It acts as the central processing unit for the system, executing instructions and managing tasks.
+RULES: Logical rules governing its operations such as enabling/disabling protections to optimally operate.; Determining which tasks or processes are given priority based on their importance.
+
+CONNECTIONS: None
+

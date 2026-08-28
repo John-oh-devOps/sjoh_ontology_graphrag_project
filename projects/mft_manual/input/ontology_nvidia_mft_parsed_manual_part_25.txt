@@ -1,0 +1,2 @@
+= year of creation |
+| image_ti me    | 0x900 008  | 31:00 :00 | 0x0        | RO   | Image time of creation. The hex number is actually the decimal value, i.e. 0x00015324 means 01:53:24 in HH:MM:SS: bits [23:16]

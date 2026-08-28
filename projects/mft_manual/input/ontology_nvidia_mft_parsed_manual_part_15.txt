@@ -1,0 +1,12 @@
+ENTITY: /dev/mst/SW_MT54000_EVB-SX-1_L00_lid-0x0001 (Hardware Component)
+TECHNICAL DEFINITION: A specific port or endpoint on a network device.
+RULES: None
+
+CONNECTIONS: None
+
+ENTITY: /dev/mst/SW_MT54000_EVB-SX-1_L00_lid-0x0002 (Hardware Component)
+TECHNICAL DEFINITION: A logical related component that manages the split port for /dev/mst/SW_MT54000_EVB-SX-1_L00_lid-0x0001.
+RULES: None
+
+CONNECTIONS: None
+

@@ -1,0 +1,7 @@
+= 0x1 --------------------------------------------------------------------------------
+```
+
+- How to run parsing with 'raw' and 'verbosity' options:
+
+```
+# resourceparse --dump-file notice.txt --adb-file fw4119 -rel-16_23_2008.adb -raw -v Notice - adb fw version 16.23 . 2008 is used for parsing while dump fw version is 16.99 . 9004 Parse 4 segments: --------------------------------------------------------------------------------Segment - segment_info ( 0xfffe ) segment_header.segment_type

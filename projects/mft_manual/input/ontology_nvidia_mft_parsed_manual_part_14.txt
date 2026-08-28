@@ -1,0 +1,12 @@
+ENTITY: module_a (CategoryA)
+TECHNICAL DEFINITION: This is a description for module_a.
+RULES: rule1; rule2
+
+CONNECTIONS: None
+
+ENTITY: module_b (UNKNOWN_OR_BLANK)
+TECHNICAL DEFINITION: No explicit technical description provided
+RULES: another_rule
+
+CONNECTIONS: None
+

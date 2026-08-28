@@ -1,0 +1,16 @@
+= 0x100000 Chip revision is: B0 /dev/mst/mtusb1 :            - USB to I2C adapter as I2C master
+```
+
+2. Start the mst server in the 'server side':
+3. Add mst remote device in the client side:
+
+```
+[root @mft ~]# mst server start
+```
+
+[root @mft1 ~]# mst remote add mft
+
+4. Show the mst device in the 'client side' which contains remote devices for the 'server side' machine:
+
+```
+[root @mft1 ~]# mst status MST modules: ------------MST PCI module loaded MST PCI configuration module loaded MST devices: -----------/dev/mst/mt4099_pciconf0       - PCI configuration cycles access. domain:bus:dev.fn

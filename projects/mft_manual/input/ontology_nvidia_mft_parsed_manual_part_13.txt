@@ -1,0 +1,26 @@
+= 3 Device # 1 : ----------Device type:    ConnectX5 Name:           MCX556A-ECA_Ax Description:    ConnectX5 VPI adapter card; EDR IB (100Gb/s) and 100GbE; dual-port QSFP28; PCIe3. 0 x16; tall bracket; ROHS R6 Device:         /dev/mst/mt4119_pciconf0 Configurations:                              Next Boot       New BOOT_VLAN 1 3 Apply new Configuration? (y/n) [n] : y Applying... Done! -I- Please reboot machine to load new configurations.
+```
+
+## Using mlxcong to Split a Port in a Remotely Managed Switch
+
+The break-out cable is a unique NVIDIA capability, where a single physical quad-lane HDR or NDR port is divided into 2 dual-lane ports. It maximizes the exibility of the end user to use the NVIDIA switch with a combination of dual-lane and quad-lane interfaces according to the specic requirements of its network. All system ports may be split into 2-lane ports. Splitting a port changes the notation of that port -
+
+- In HDR ports:
+
+From x/y to x/y/z, with 'x/y' indicating the previous notation of the port prior to the split, and 'z' indicating the number of the resulting sub-physical port (1,2). Each subphysical port is then handled as an individual port. For example, splitting port 5 into 2 lanes gives the following new ports: 1/5/1 &amp; 1/5/2.
+
+- In NDR ports:
+
+From x/y/z to x/y/z/i, with 'x/y/z' indicating the previous notation of the port prior to the split, and 'i' indicating the number of the resulting single-lane port (1,2). Each sub-physical port is then handled as an individual port. For example, splitting port 1/5/1 into 2 lanes results in ports 1/5/1/1 and 1/5/1/2.
+
+<!-- image -->
+
+To enable the port split, the following actions are required:
+
+Step 1. Set the Split Mode in a Remotely Managed Switch.
+
+# mlxconfig -d &lt;device&gt;set SPLIT\_MODE=
+
+## Example:
+
+# mlxconfig -d /dev/mst/mt54000\_pciconf0 set SPLIT\_MODE

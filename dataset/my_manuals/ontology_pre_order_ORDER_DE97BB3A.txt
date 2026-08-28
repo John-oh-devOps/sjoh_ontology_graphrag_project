@@ -1,0 +1,18 @@
+=== NVIDIA SEMANTIC TRANSACTION REPORT: ORDER_DE97BB3A ===
+TITLE: EnterpriseClient_01
+TYPE: CLIENT
+DESCRIPTION: Enterprise customer placing GPU reservations.
+
+SOURCE: EnterpriseClient_01
+TARGET: ORDER_DE97BB3A
+DESCRIPTION: EnterpriseClient_01 placed reservation ORDER_DE97BB3A.
+TITLE: ORDER_DE97BB3A
+TYPE: PreOrder
+DESCRIPTION: A pre-order reservation placed on 2026-07-01 for 100 units.
+TITLE: RTX 5090
+TYPE: GraphicsCard
+DESCRIPTION: An NVIDIA Master Data graphics card product.
+
+SOURCE: ORDER_DE97BB3A
+TARGET: RTX 5090
+DESCRIPTION: This order formally reserves 100 units of RTX 5090 to be shipped on 2026-08-17.

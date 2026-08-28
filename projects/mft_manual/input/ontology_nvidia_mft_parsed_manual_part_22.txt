@@ -1,0 +1,211 @@
+= <num> step_size=<size>]               | Set manufacture GUIDs (For FS3 image only).                           |
+| sv                                                    | Set the VSD.                                                          |
+
+## Misc Firmware Image Operations
+
+| ri <out-le>                                                            | Read the fw image on the ash.                                           |
+|------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| dc [out-le]                                                            | Dump Conguration: print fw conguration le for the given image.          |
+| dh [out-le]                                                            | Dump Hash: print hash le for the given image.                           |
+| checksum&#124;cs                                                       | Perform MD5 checksum on rmware.                                         |
+| timestamp&#124;ts <set&#124;query&#124;reset> [timestamp] [FW version] | Set/query/reset rmware timestamp.                                       |
+| cache_image&#124;ci                                                    | Cache FW image (Windows only).                                          |
+| sign                                                                   | Sign rmware image le                                                    |
+| rsa_sign                                                               | Sign rmware image le with RSA                                           |
+| set_public_keys [public key binary le]                                 | Set Public Keys (For FS3/FS4 image only).                               |
+| set_forbidden_versions [forbidden versions]                            | Set Forbidden Versions (For FS3/FS4 image only).                        |
+| import_hsm_key                                                         | This command allows to import the private and public key to the HSM HW. |
+| export_public_key                                                      | This command extracts the public key from given BIN le or from PEM le.  |
+
+## Hardware Access Key:
+
+| set_key [key]                         | Set/Update the HWaccess key which is used to enable/disable access to HW. The key can be provided in the command line or interactively typed after the command is given. NOTE: The new key is activated only after the device is reset.   |
+|---------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| hw_access <enable&#124;disable> [key] | Enable/disable the access to the HW. The key can be provided in the command line or interactively typed after the command is given.                                                                                                       |
+
+## Low Level Flash Operations:
+
+| hw query                      | Query HWinfo and ash attributes.               |
+|-------------------------------|------------------------------------------------|
+| e[rase] <addr>                | Erase sector                                   |
+| rw <addr>                     | Read one dword from ash                        |
+| ww <addr> < data>             | Write one dword to ash                         |
+| wwne <addr>                   | Write one dword to ash without sector erase    |
+| wb <data-le> <addr>           | Write a data block to ash                      |
+| wbne <addr> <size> <data ...> | Write a data block to ash without sector erase |
+| rb <addr> <size> [out-le]     | Read a data block from ash                     |
+
+## Return Values:
+
+|   Value | Description                                                                                                                                     |
+|---------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+|       0 | Successful completion                                                                                                                           |
+|       1 | An error has occurred                                                                                                                           |
+|       7 | For the burn command - The option of burning new rmware was not chosen by the user when prompted. Thus, the rmware burning process was aborted. |
+
+<!-- image -->
+
+Note The following commands are non-failsafe when performed on a 5th generation (Group II) device: sg, smg, sv and set\_vpd .
+
+<!-- image -->
+
+## Note
+
+Manufacture GUIDs are similar to GUIDs. However, they are located in the protected area of the ash and set during production. By default, rmware will use GUIDs unless specied otherwise during production.
+
+## Burning a Firmware Image
+
+The int utility enables you to burn the Flash from a binary image.To burn the entire Flash from a raw binary image, use the following command line:
+
+```
+# flint -d <device> -i <fw-file> [-guid <GUID> | -guids < 4 GUIDS> | -mac <MAC> | -macs < 2 MACs>] burn
+```
+
+## where:
+
+| devi ce   | Device on which the ash is burned.                                                                                                                                                                                                                                                                                                                                                               |
+|-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| fw- le    | Binary rmware le.                                                                                                                                                                                                                                                                                                                                                                                |
+| GUI D(s)  | Optional, for InniBand adapters and 4th generation (Group I) switches. One or four GUIDs. If 4 GUIDS are provided (-guids ag), they will be assigned as node, Port 1, Port 2 and sys- tem image GUIDs, respectively. If only one GUID is provided (-guid ag), it will be assigned as node GUID. Its values +1, +2 and +3 will be assigned as Port 1, Port 2 and system image GUID, respectively. |
+
+MA C(s)
+
+- If no -guid/-guids ag is provided, the current GUIDs will be preserved on the device.
+
+NOTE: For 4th generation (Group I), four GUIDs must be specied but Ports 1 and 2 GUIDs are ignored and should be set to 0.
+
+NOTE: A GUID is a 16-digit hexadecimal number. If less than 16 digits are provided, leading zeros will be inserted.
+
+Optional, for Ethernet and InniBand adapters and switches.
+
+- If 2 MACs are provided (-macs ag), they will be assigned to Port 1 and Port 2, respectively.
+- If only one MAC is provided (-mac ag), it will be assigned to Port 1; MAC+1 will be assigned to Port 2.
+- If no -mac/-macs ag is provided, the current LIDs will be preserved on the device.
+
+NOTE: A MAC is a 12-digit hexadecimal number. If less than 12 digits are provided, leading zeros will be inserted.
+
+## To burn a rmware image:
+
+1. Update the rmware on the device, keeping the current GUIDs and VSD. (Note: This is the common way to use the tool.)
+2. Update the rmware on the device, specifying the GUIDs to burn.
+3. Update the rmware on the device, specifying the MACs to burn.
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 -i fw4099 -2_42_5000-MCX354A-FCB_A2.bin burn
+```
+
+```
+-2_42_5000-
+```
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 -i fw4099 MCX354A-FCB_A2.bin -guid 1234567deadbeef burn
+```
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 -i fw4099 -2_42_5000-
+```
+
+```
+MCX354A-FCB_A2.bin -mac 1234567deadbeef burn
+```
+
+4. Burn the image on a blank Flash device. This means that no GUIDs are currently burnt on the device, therefore they must be supplied (with -guid/-guids) by the burning command. Moreover, the burn process cannot be failsafe when burning a blank Flash, therefore the -nofs ag must be specied.
+5. Read FW from the device and save it as an image le.
+6. MT58100 SwitchX switch:
+
+```
+burn# flint -d /dev/mst/mt4099_pci_cr0 -i fw4099 -2_42_5000-MCX354A-FCB_A2.bin -nofs -guid 12345678 burn
+```
+
+```
+# flint -d /dev/mst/mt4099_pci_cr0 ri Flash_Image_Copy.bin
+```
+
+Burn the image on a blank Flash device. Meaning, no GUIDs/MACs are currently burnt on the device, therefore they must be supplied (with -guid/-guids and -mac/macs) by the burning command. Moreover, the burn process cannot be failsafe when burning a blank Flash, therefore the -nofs ag must be specied.
+
+# flint -d /dev/mst/mtusb1 -i /tmp/fw-sx.bin -nofs -guids 000002c900002100 0 0 000002c900002100 -macs 0002c9002100 0002c9002101 b
+
+7. MT58100 SwitchX switch inband rmware update:
+
+```
+# flint -d lid0x18
+```
+
+```
+-i /tmp/fw-sx.bin b
+```
+
+## Burning the MFA2 Images
+
+Burning the MFA2 images enables the user to extract (i.e. unzip) 4MB images from MFA2 archive that matches the device type and device PSID. If there are more than one matching images, the user may use the --latest\_fw ag and burn the latest rmware, or choose the required image from the user menu.
+
+<!-- image -->
+
+## Note
+
+The device ash MUST have all relevant device information (signatures, PSID, VPD, DEV\_INFO, MFG\_INFO, etc.) valid since MFA2 format does not have that information and without the burn process will fail.
+
+```
+flint -d <device> -i <mfa2 file> --psid <PSID string> (optionally) --latest_fw (optionally) -silent (optionally) b (or burn)
+```
+
+## Burning the MFA2 Images when the Device Includes a Valid Image
+
+In this scenario, the user may (optional) provide a '-psid' ag and extract from the MFA2 archive the image that matches this ag, and this way actually change the PSID on the device.
+
+## Burning the MFA2 Images when in Live Fish Mode
+
+In this scenario, the user must provide a '-psid' ag and extract from the MFA2 archive the image that matches this ag, and this way actually change the PSID on the device.
+
+## Cable Firmware Update (In-Field-Firmware-Update)
+
+<!-- image -->
+
+## Note
+
+This capability is supported only in NVIDIA Quantum switch systems and hosts with NVIDIA ConnectX-6 adapter cards.
+
+The In-Field-Firmware-Update (IFFU) tool works via the switches/NICs in the datacenters and is intended for remote control. The tool is used to update cables transceivers' rmware.
+
+Optical Cables and Transceivers are active network components which run rmware, and as any component running rmware, the ability to update rmware is mandatory. Transceiver rmware update is a system ow which requires the following elements:
+
+- Tool/Manager which will perform the rmware update
+- Switch/NIC rmware management used as a middleman between the Manager and the cable transceiver
+- Transceiver rmware: target for upgrade
+
+The gure below shows the tool/manager which runs on a remotely controlled host or (in case of managed switches) on a switch, shown as 'Device'.
+
+The manager can query the transceivers type and the current running rmware to understand if an update is required. When an update is required, the manager can apply set of commands that will send the remote host device a new rmware images for the specic transceiver(s) and activate a rmware update ow. The set of commands is dened with low level primitives to support full exibility for the user. High level script can be applied on top of the manager and allow system wide update.
+
+<!-- image -->
+
+<!-- image -->
+
+## Note
+
+The update of modules/AOCs connected to switches is done over InniBand (inband) PRM registries. Whereas, the update of modules connected to NICs is done over MCC (RegAccess) on the host.
+
+Inband connection implies that unmanaged switches like QM8790 support IFFU.
+
+Each device (NIC, Switch) can update only the modules connected directly to it, not the far end. Updating the far end transceiver/end of the AOC requires the same operation to be done at the far end switch(es).
+
+The Tool/Manager host must have MST rev. 4.16.00 or later installed.
+
+Remote control from outside the cluster (data center) requires access to the host being used as Tool/Manager. When the cluster has many switches, multiple hosts may be engaged in the upgrade process. The host(s) can be remotely controlled via VNC access.
+
+## Firmware Burning Across a Cluster (Data Center)
+
+The IFFU function described below works on one switch. Cluster-wide rmware updating is done by use of a script which initiates the update procedure in multiple switches in parallel by initiating an instance of the int command for each switch. In large clusters the script can be executed on multiple hosts, each handling a dierent part of the cluster.
+
+## Cable Burn Command
+
+# flint -d &lt;device&gt; --linkx &lt;flags&gt; &lt;commands&gt;
+
+## where:
+
+## Flags:
+
+| <device>                                                              | The name of the target switch (one only).                                  |
+|-----------------------------------------------------------------------|----------------------------------------------------------------------------|
+| downstream_device_i d_start_index <downstream_device_ id_start_index> | The port number of the rst LinkX cable/transceiver. (min. port number

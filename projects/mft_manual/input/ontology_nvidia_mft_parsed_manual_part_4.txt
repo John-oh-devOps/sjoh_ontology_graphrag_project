@@ -1,0 +1,102 @@
+= 0x1cd5
+```
+
+## FreeBSD
+
+## mst Synopsis - FreeBSD
+
+```
+mst <command> [switches]
+```
+
+## Commands and Switches Description - FreeBSD
+
+<!-- image -->
+
+## Note
+
+There are no mst start or stop operations in FreeBSD.
+
+| mst status              | Print current status of NVIDIA devices.                               |
+|-------------------------|-----------------------------------------------------------------------|
+| mst help                | Print this help information.                                          |
+| mst version             | Print mst version information.                                        |
+| mst server start [port] | Start mst server to allow incoming connection. Default port is 23108. |
+| mst server stop         | Stop mst server.                                                      |
+| mst cable add           | Add the cables that are connected to the device                       |
+| mst cable del           | Delete the added cables                                               |
+
+## Examples of mst Usage - FreeBSD
+
+To print the current status of NVIDIA devices:
+
+```
+VMwareMST devices: ------------pci0: 3 : 0 : 0 - MT27500 Family [ConnectX3 ]
+```
+
+## Note
+
+The mst status output is taken from parsing the `pciconf` output.
+
+To show the devices status with detailed information:
+
+```
+# mst status -v PCI devices: ------------DEVICE_TYPE          MST  PCI         RDMA      NET       NUMA ConnectX4LX(rev: 0 )        pci0: 2 : 0 : 0 02 : 00.0 mlx5_0 ConnectX4LX(rev: 0 )        pci0: 2 : 0 : 1 02 : 00.1 mlx5_1 ConnectX4(rev: 0 )          pci0: 3 : 0 : 0 03 : 00.0 mlx5_2
+```
+
+## VMware ESXi
+
+## mst Synopsis - VMware
+
+```
+mst <command> [switches]
+```
+
+## Commands and Switches Description - VMwareMST
+
+| mst start   | Create special les that represent NVIDIA devices in directory/dev. Load appropriate modules. After successfully completing this command, the mst driver will be ready to work.   |
+|-------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| mst stop    | Stop NVIDIA mst driver service and unload the kernel modules.                                                                                                                    |
+| mst restart | "mst stop" followed by "mst start"                                                                                                                                               |
+
+| mst server start [- p&#124;--port portport] [-s <passphrase>]   | Start the MST server to allow incoming connection. The default port is 23108. Use the '-s'ag to dene the passphrase used by the server. If no passphrase is provided, a random one will be generated.   |
+|-----------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| mst server stop                                                 | Stop the mst server.                                                                                                                                                                                    |
+| mst status                                                      | Print current status of NVIDIA devices Options: -v run with a high verbosity level (print more info on each device)                                                                                     |
+| mst version                                                     | Print the version info                                                                                                                                                                                  |
+
+## Examples of mst Usage - VMware
+
+To print the current status of NVIDIA devices:
+
+Native
+
+```
+# /opt/mellanox/bin/mst status MST devices: ------------mt4099_pciconf0 mt4099_pci_cr0
+```
+
+VMK Linux
+
+```
+# /opt/mellanox/bin/mst status MST devices: /dev/mt4099_pciconf0 /dev/mt4099_pci_cr0
+```
+
+To show the devices status with detailed information:
+
+```
+# /opt/mellanox/bin/mst status -vv
+```
+
+| PCI devices: DEVICE_TYPE                                     | MST                                                          | PCI       | RDMA   | NET   |
+|--------------------------------------------------------------|--------------------------------------------------------------|-----------|--------|-------|
+| NUMA                                                         |                                                              |           |        |       |
+| ConnectX4(rev: 0 ) vmnic4                                    | mt4115_pciconf0                                              | 03 : 00.0 |        | net-  |
+| ConnectX4(rev: 0 ) vmnic5                                    | mt4115_pciconf0. 1                                           | 03 : 00.1 |        | net-  |
+| ConnectX3Pro(rev: 0 ) vmnic1,netvmnic1000102                 | mt4103_pci_cr0                                               | 05 : 00.0 |        | net-  |
+| ConnectX3Pro(rev: 0 ) mt4103_pciconf0 vmnic1,netvmnic1000102 | ConnectX3Pro(rev: 0 ) mt4103_pciconf0 vmnic1,netvmnic1000102 | 05 : 00.0 |        | net-  |
+
+For further information on In-Band and Remote Access, please refer to In-Band Access to Multiple IB Subnets, Accessing Remote InniBand Device by Direct Route MADs, and Remote Access to Device by Sockets.
+
+## MFT Conguration
+
+MFT conguration le resides in /etc/mft/mft.conf . It includes a list of denes and their values in the following syntax: &lt;DEF&gt;

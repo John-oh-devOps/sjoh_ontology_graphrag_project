@@ -1,0 +1,181 @@
+= MT_1870110032) -I- Generating image ... Current FW version on flash: 11.0 . 1250 New FW version: 11.0200 . 0120 Burning FS3 FW image without signatures - OK Restoring signature - OK -I- Image burn completed successfully.
+```
+
+## In-Band Access to Multiple IB Subnets
+
+In most cases, an adapter is connected to a single InniBand subnet. The LIDs (InniBand Local IDs) on this subnet are unique. In this state, the device access MADs are sent (to the target LID) from the rst active port on the rst adapter on the machine.
+
+In case that the dierent IB ports are connected to dierent IB subnets, source IB port on the local host should be specied explicitly.
+
+The device name would be in the format:
+
+&lt;any-string&gt;lid-&lt;lid-number&gt;[,source adapter name][,source IB port number]
+
+## For example:
+
+- On Linux: lid-3,mlx4\_0,1
+- On Windows: lid-3,0,1
+
+Say we have the following setup:
+
+Host H2
+
+<!-- image -->
+
+EH 150H
+
+H1 host has 2 adapters. Port 1 of the rst adapter is connected to Switch 1, and port 2 of the second adapter is connected to Switch 2. Since the 2 adapters on the H1 are not connected to the each other, there are 2 separate IB subnets in this setup.
+
+Subnet1 nodes: H1 Switch 1 and H2 Subnet2 nodes: H1 Switch 2 and H3
+
+Running "ibv\_devinfo" command on H1 would list the 2 adapter names. For ConnectX adapters, the names would be mlx4\_0 and mlx4\_1.
+
+Running "mst ib add" would add ib devices from the default port (rst active port on the rst adapter) - only Subnet1 nodes would be listed.
+
+To add the nodes of the second subnet, the source adapter and port should be specied to the "mst ib add" command in the following format:
+
+```
+# mst ib add <hca_name> <hca_port>
+```
+
+Examples:
+
+Add nodes of both subnets, Run:
+
+```
+# mst ib add mlx4_0 1 # mst ib add mlx4_1 2
+```
+
+List the devices:
+
+```
+# mst status ... /dev/mst/CA_MT25418_H1_HCA-1_lid-0x0001 ,mlx4_0, 1 /dev/mst/CA_MT25418_H2_HCA-1_lid-0x0005 ,mlx4_0, 1 /dev/mst/SW_MT51000_Switch1_lid-0x0003 ,mlx4_0, 1 /dev/mst/CA_MT25418_H1_HCA-1_lid-0x0010 ,mlx4_1, 2 /dev/mst/CA_MT25418_H3_HCA-1_lid-0x0012 ,mlx4_1, 2 /dev/mst/SW_MT51000_Switch2_lid-0x0005 ,mlx4_1, 2
+```
+
+## Note
+
+You can use the above device names with the MFT tools.
+
+## MTUSB-1 USB to I2C Adapter
+
+The MTUSB-1 is a USB to I2C bus adapter. This chapter provides the user with hardware and software installation instructions on machines running Linux or Windows operating systems.
+
+MTUSB-1 Device
+
+<!-- image -->
+
+## MTUSB-1 Package Contents
+
+Please make sure that your package contains the items listed and that they are in good condition.
+
+| Item            |   Quantity | Description                                |
+|-----------------|------------|--------------------------------------------|
+| MTUSB-1 device  |          1 | USB to I2C bus adapter                     |
+| USB cable       |          1 | USB_A to USB_B (1.8m)                      |
+| I2C cable       |          1 | 9-pin male-to-male cable (1.5m)            |
+| Converter cable |          2 | 9-pin female to 3-pin (small/large) (0.3m) |
+
+## System Requirements
+
+The MTUSB-1 is a USB device which may be connected to any Personal Computer with a USB Host Adapter (USB Standard 1.1 or later) and having at least one USB connection port.
+
+## Supported Platforms
+
+MTUSB-1 is supported in Linux and Windows only.
+
+## Hardware Installation
+
+To install the MTUSB-1 hardware, please execute the following steps in the exact order:
+
+1. Connect one end of the USB cable to the MTUSB-1 and the other end to the PC.
+2. Connect one end of the I2C cable to the MTUSB-1 and the other end to the system/board you wish to control via the I2C interface. If the system/board uses a 3pin connector instead of a 9-pin connector, connect the appropriate converter cable as an extension to the I2C cable on the 9-pin end, then connect its 3-pin end to the system/board.
+
+## Software Installation
+
+The MTUSB-1 device requires that the MFT package be installed on the machine to which MTUSB-1 is connected; see MFT Installation for installation instructions.
+
+For a Windows machine, it is also required to install the MTUSB-1 driver; visit http://www.diolan.com to download this driver. This driver is required for the rst use of the MTUSB-1 device.
+
+1. Start the mst1 driver. Enter: (Note: This step in not required in Windows.)
+
+```
+# mst start        (or mst restart if mst start was run earlier)
+```
+
+2. To obtain the list of mst devices, enter:
+
+```
+# mst status -v       (or mst restart if mst start was run earlier)
+```
+
+If MTUSB-1 has been correctly installed, 'mst status' should include the following device in the device list it generates:
+
+- On Linux: /dev/mst41:00.0/mtusb-1
+- On Windows: mtusb-1
+
+## Switch Reprogramming through I2C Port
+
+In order to reprogram the switch through the I2C adapter, follow the steps below:
+
+For MSX1710/MSX67XX Switch systems:
+
+1. Open the bus:
+2. Burn the rmware:
+
+```
+i2c -a 1 -d 1 /dev/mst/mtusb1 w 0x60 0x20 0x10 i2c -a 1 -d 1 /dev/mst/mtusb1 w 0x62 0x00 0x01
+```
+
+```
+flint -d /dev/mst/mtusb1 -i ./fw-SX.bin b
+```
+
+3. Power cycle the system by unplugging and re-plugging the power cord to load the new rmware.
+
+For MSX6025/6036 Switch systems:
+
+1. Open the bus:
+2. Route the I2C bus to the switch device:
+3. Burn the rmware:
+4. Power cycle the system by unplugging and re-plugging the power cord to load the new rmware.
+
+```
+i2c -d /dev/mst/mtusb1 w 0x22 0x1a 0xfb
+```
+
+```
+i2c -d /dev/mst/mtusb1 w 0x70 0x0 0x1
+```
+
+```
+flint -d /dev/mst/mtusb1 -i ./fw-SX.bin b
+```
+
+## Remote Access to Device by Sockets
+
+The mst device on a machine can be accessed (server side) remotely for debugging purposes using the minimum set of tools from another machine (client side) which may have more tools or faster machine.
+
+To do so:
+
+- The mst server should run on the 'server side machine. Run: 'mst server start'
+- The client side should add the mst 'server side'. Run: 'mst remote add &lt;server side machine IP&gt;'
+
+After remote devices are added to the mst list device in the 'client side', you can run any tool that accesses the mst devices of the 'server side' as seen in the example below.
+
+Usage of relevant command:
+
+| Command                             | Description                                                                                                                                                                                        |
+|-------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| mst server start [port]             | Starts mst server to allow incoming connection. Default port is 23108                                                                                                                              |
+| mst server stop                     | Stops mst server.                                                                                                                                                                                  |
+| mst remote add <host- name> [:port] | Establishes connection with a specied host on a specied port (default port is 23108). Adds devices on remote peer to local the devices list. <hostname> may be host name as well as an IP address. |
+| mst remote del <host- name> [:port] | Removes all remote devices on a specied hostname. <host- name> [:port] should be specied exactly as in the "mst remote add" command.                                                               |
+
+## Example:
+
+The example below shows how to query the rmware of a device in the server side (machine: mft) from the client side (machine: mft1):
+
+1. Run mst status in the server side:
+
+```
+[root @mft ~]# mst status MST modules: ------------MST PCI module loaded MST PCI configuration module loaded MST devices: ------------/dev/mst/mt4099_pciconf0     - PCI configuration cycles access. domain:bus:dev.fn

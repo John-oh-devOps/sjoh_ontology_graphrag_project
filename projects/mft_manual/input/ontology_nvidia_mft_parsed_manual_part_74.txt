@@ -1,0 +1,42 @@
+ENTITY: mlxburn (Tool)
+TECHNICAL DEFINITION: A utility tool used to generate firmware images. The image generated can be up to full ash-size and is based on VPD (Vendor Private Data) for the specific device.
+RULES: None
+
+CONNECTIONS: ConnectIB -> Generated initial image with vpd -> Unknown_Target, Unknown_Source -> Converted to binary format -> fw-ConnectIB-MCB194A-FCA_A1.bin
+
+ENTITY: mcimage (Tool)
+TECHNICAL DEFINITION: This appears to be part of the workflow, not explicitly mentioned in the text but implied by its usage like `wrimage`.
+RULES: None
+
+CONNECTIONS: ConnectIB file/firmware image generation step -> converts generated firmware to binary format -> Unknown_Target, Unknown_Source -> final conversion and renaming to fw-ConnectIB-MCB194A-FCA_A1.bin -> fw-ConnectIB-MCB194A-FCA_A1.bin
+
+ENTITY: flint (Tool)
+TECHNICAL DEFINITION: Used for managing flash ash, setting device GUIDs, and managing hardware settings.
+RULES: MOS FLASH Write Protection -> disable during burn stage -> State; Component -> enable quad SPI IO operations on flash -> FLASH
+
+CONNECTIONS: flint - d /dev/mst/mt511_pciconf0 -> Flash settings query operation -> Unknown_Target, Unknown_Source -> image burning and setting GUIDs after flash write protected enabled -> /dev/mst/mt521_pciconf0 device image file
+
+ENTITY: nofs --yes burn (Executable Command & Software)
+TECHNICAL DEFINITION: A command used in the process of writing a firmware image to ash without file system considerations.
+RULES: None
+
+CONNECTIONS: /dev/mst/mt511_pciconf0 device after flash protections are set -> burning the final firmware binary file -> Unknown_Target
+
+ENTITY: flint -d /dev/mst/mt4113_pciconf0 -ocr -uid 0x0002c903002ef500 sg (Executable Command & Software)
+TECHNICAL DEFINITION: A command used to set a specific GUID on the ash.
+RULES: None
+
+CONNECTIONS: /dev/mst/mt4113_pciconf0 after flash protections are enabled, with `Flash0.WriteProtected` set Top -> assign/setting GUID -> Unknown_Target
+
+ENTITY: flint -d /dev/mst/mt521_pciconf0 -ocr hw set Flash0.WriteProtected=Disabled flash protections set disablement command. (Executable Command & Software)
+TECHNICAL DEFINITION: Command used to disable write protection on `flash` devices for subsequent burning and setting of GUIDs.
+RULES: None
+
+CONNECTIONS: /dev/mst/mt521_pciconf0 after flash protections are disabled, with FW-ConnectX4 device image file ready -> guid settings stage -> Unknown_Target
+
+ENTITY: flint -d /dev/mast/mt521_pciconf0 -ocr(hw set Flash0.WriteProtected=Top, 8 -SubSectors) (Executable Command & Software)
+TECHNICAL DEFINITION: A command used for managing flash settings and applying `Flash0.WriteProtected` to Top (disable) followed by setting a specific number of sub-sectors.
+RULES: None
+
+CONNECTIONS: /dev/mst/mt521_pciconf0 -> applies Flash0.WriteProtected=Top and 8 -SubSectors configuration -> Unknown_Target
+

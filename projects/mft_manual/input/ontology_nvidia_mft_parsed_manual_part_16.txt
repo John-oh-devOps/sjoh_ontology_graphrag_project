@@ -1,0 +1,32 @@
+= 0
+
+- How to query the split port for the rst 32 ports :
+
+mlxconfig -d /dev/mst/SW\_MT54000\_EVB-SX-1\_L00\_lid-0x0001 SPLIT\_PORT[ 1 .. 32 ]
+
+```
+set
+```
+
+```
+set
+```
+
+```
+query
+```
+
+Step 3. Reboot the switch, or run:
+
+```
+flint -d <device> swreset
+```
+
+To disable the port split, the following actions are required:
+
+Step 1. Disable the Split Ports in a Remotely Managed Switch:
+
+- To unsplit a specic port for one or more ports (1-32) using mlxcong:
+
+```
+# mlxconfig -d <device> set SPLIT_PORT[<port_num>/<port_range>]

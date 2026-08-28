@@ -1,0 +1,18 @@
+=== NVIDIA SEMANTIC TRANSACTION REPORT: ORDER_E1E96F3D ===
+TITLE: EnterpriseClient_02
+TYPE: CLIENT
+DESCRIPTION: Enterprise customer placing GPU reservations.
+
+SOURCE: EnterpriseClient_02
+TARGET: ORDER_E1E96F3D
+DESCRIPTION: EnterpriseClient_02 placed reservation ORDER_E1E96F3D.
+TITLE: ORDER_E1E96F3D
+TYPE: PreOrder
+DESCRIPTION: A pre-order reservation placed on 2026-07-03 for 500 units.
+TITLE: RTX 4090
+TYPE: GraphicsCard
+DESCRIPTION: An NVIDIA Master Data graphics card product.
+
+SOURCE: ORDER_E1E96F3D
+TARGET: RTX 4090
+DESCRIPTION: This order formally reserves 500 units of RTX 4090 to be shipped on 2026-08-20.

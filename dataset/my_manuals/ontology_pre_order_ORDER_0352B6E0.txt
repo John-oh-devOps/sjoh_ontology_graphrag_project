@@ -1,0 +1,18 @@
+=== NVIDIA SEMANTIC TRANSACTION REPORT: ORDER_0352B6E0 ===
+TITLE: EnterpriseClient_01
+TYPE: CLIENT
+DESCRIPTION: Enterprise customer placing GPU reservations.
+
+SOURCE: EnterpriseClient_01
+TARGET: ORDER_0352B6E0
+DESCRIPTION: EnterpriseClient_01 placed reservation ORDER_0352B6E0.
+TITLE: ORDER_0352B6E0
+TYPE: PreOrder
+DESCRIPTION: A pre-order reservation placed on 2026-07-01 for 250 units.
+TITLE: RTX 4080 SUPER
+TYPE: GraphicsCard
+DESCRIPTION: An NVIDIA Master Data graphics card product.
+
+SOURCE: ORDER_0352B6E0
+TARGET: RTX 4080 SUPER
+DESCRIPTION: This order formally reserves 250 units of RTX 4080 SUPER to be shipped on 2026-08-17.

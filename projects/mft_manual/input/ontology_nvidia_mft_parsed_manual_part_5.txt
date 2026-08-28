@@ -1,0 +1,15 @@
+= &lt;value&gt;.
+
+<!-- image -->
+
+## Note
+
+This capability is available in Linux only.
+
+## MKey Conguration
+
+In order to use the mft tools when the MKEY is congured, please edit the /etc/mft.conf le as shown below:
+
+- mkey\_enable=yes (default: no)
+
+- sm\_cong\_dir

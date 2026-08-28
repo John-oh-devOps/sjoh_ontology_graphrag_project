@@ -1,0 +1,19 @@
+= 1
+```
+
+```
+Device # 1 : ----------Device type:    ConnectX5 Name:           MCX556A-ECA_Ax Description:    ConnectX5 VPI adapter card; EDR IB (100Gb/s) and 100GbE; dual-port QSFP28; PCIe3. 0 x16; tall bracket; ROHS R6 Device:         /dev/mst/mt4119_pciconf0 Configurations:                              Next Boot       New LINK_TYPE_P1                        ETH( 2 ) IB( 1 ) LINK_TYPE_P2                        ETH( 2 ) IB( 1 ) Apply new Configuration? (y/n) [n] : y Applying... Done! -I- Please reboot machine to load new configurations.
+```
+
+## Using mlxcong to Set SR-IOV Parameters
+
+In order to set SR-IOV parameters through mlxcong, use the following command line:
+
+```
+# mlxconfig -d <device> set [SRIOV_EN=< 0 | 1 >] [NUM_OF_VFS=<NUM>]
+```
+
+Example: Turning on SR-IOV and enabling 8 Virtual Functions per Physical Function:
+
+```
+# mlxconfig -d /dev/mst/mt4115_pciconf0 set SRIOV_EN

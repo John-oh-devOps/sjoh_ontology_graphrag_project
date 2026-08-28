@@ -1,0 +1,5 @@
+= -I-     Tracer ownership is already taken or skipped -I-     Device is: ConnectX6 -I-     Configuring Tracer... -I-     Invalidating kernel buffer... (Press ^C to skip) -I-     Done -I-     Tracer was configured successfully Device frequency: 430MHz -I-     Starting event streaming... #time stamp, unreliable, lost, missing TS, event name Reading new events...
+```
+
+```
+512458354925 I3              in pll_management_handler. freq_in

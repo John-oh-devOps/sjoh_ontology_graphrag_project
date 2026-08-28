@@ -1,0 +1,61 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix nv: <http://schema.nvidia.com/sales#> .
+
+# ==============================================================================
+# 1. GRAPHICS CARD PRODUCT STRUCTURE (Classes & Master Data)
+# ==============================================================================
+nv:GraphicsCard a rdfs:Class ;
+    rdfs:label "NVIDIA Graphics Card" .
+
+# Sample Data 1
+nv:RTX_4090 a nv:GraphicsCard ;
+    rdfs:label "GeForce RTX 4090" ;
+    nv:architecture "Ada Lovelace" .
+
+# Sample Data 2
+nv:RTX_4080_SUPER a nv:GraphicsCard ;
+    rdfs:label "GeForce RTX 4080 SUPER" ;
+    nv:architecture "Ada Lovelace" .
+
+# Sample Data 3
+nv:RTX_5090 a nv:GraphicsCard ;
+    rdfs:label "GeForce RTX 5090" ;
+    nv:architecture "Blackwell" .
+
+# ==============================================================================
+# 2. PRE-ORDER RESERVATION STRUCTURE & SHACL CONSTRAINTS
+# ==============================================================================
+nv:PreOrder a rdfs:Class ;
+    rdfs:label "Pre-Order Reservation" .
+
+nv:PreOrderShape a sh:NodeShape ;
+    sh:targetClass nv:PreOrder ;
+    
+    # Constraint 2-1: Must involve at least one Graphics Card
+    sh:property [
+        sh:path nv:hasProduct ;
+        sh:class nv:GraphicsCard ;
+        sh:minCount 1 ;
+        sh:message "A reservation must include at least one valid NVIDIA graphics card." ;
+    ] ;
+    
+    # Constraint 2-2: Must have a reservation shipping date
+    sh:property [
+        sh:path nv:shippingDate ;
+        sh:datatype xsd:date ;
+        sh:minCount 1 ;
+        sh:message "A definitive shipping date must be established for the reservation." ;
+    ] ;
+
+    # Standard Attributes
+    sh:property [
+        sh:path nv:reservationDate ;
+        sh:datatype xsd:date ;
+    ] ;
+    sh:property [
+        sh:path nv:orderQuantity ;
+        sh:datatype xsd:integer ;
+    ] .

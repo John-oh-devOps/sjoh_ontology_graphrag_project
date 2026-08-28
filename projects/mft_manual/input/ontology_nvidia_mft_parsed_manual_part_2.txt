@@ -1,0 +1,1 @@
+= 92 Chip revision is: 01 /dev/mst/mt4099_pci_cr0              - PCI direct access. domain:bus:dev.fn

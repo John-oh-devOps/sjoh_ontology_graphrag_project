@@ -1,0 +1,5 @@
+= "02c90abcdef1" />
+```
+
+```
+<Status> update required </Status> <Description> ConnectX3 VPI adapter card; dual-port QSFP; FDR IB (56Gb/s) and 40GigE; PCIe3. 0 x8 8GT/s; RoHS R6 </Description> </Device> <Device pciName

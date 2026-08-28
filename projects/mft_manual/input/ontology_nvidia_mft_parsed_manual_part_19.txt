@@ -1,0 +1,17 @@
+= "http://www.mellanox.com/config" > <nv_kdnet_data> <!-- Legal Values: False/True --> <kdnet_en></kdnet_en> </nv_kdnet_data> </config>
+```
+
+## Advance Options
+
+Add the -a ag In order to allow advance options in the XML generated le. When using this ag, each TLV in the XML le has additional attributes that must be lled.
+
+by default, all TLVs will be at MLNX priority. Other possible values are OEM and USER.
+
+## mlxcong xml2raw Command
+
+The xml2raw command is an easy way to generate a awless raw conguration le that can be used in the set\_raw command. The input for the command is an XML le that contains the data of the required congurations. To generate an XML le and ll it with the desired values, run the commands from Generating an XML Template for the Congurations, and then use the xml2raw command to generate a raw le.
+
+Example:
+
+```
+# cat /tmp/template.xml <?xml version

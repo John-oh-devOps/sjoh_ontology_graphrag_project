@@ -1,0 +1,156 @@
+= fef8 40054 40055 40056 40057 40058 40059 4005a 4005b 4005c 4005d 4005e 4005f 40060 40061 40062 40063 40064 40065 40066 40067 40068 40069 4006a 4006b 4006c 4006d 4006e 4006f 40070 40071 40072 40073 40074 40075 40076 40077 40078 40079 4007a 4007b ===================================================================
+```
+
+## pckt\_drop Utility
+
+The pckt\_drop utility corrupts the next transmitted packet from a ConnectX family adapter port.
+
+## pckt\_drop Usage
+
+Run the pckt\_drop with the following command line syntax:
+
+| -d, -- device   | Specify the mst device to congure. ( Required .)                                                                 |
+|-----------------|------------------------------------------------------------------------------------------------------------------|
+| -h, --help      | Print this help screen and exit.                                                                                 |
+| -m, -- mode     | Specify operating mode. Supported modes are: EDP : Inserts error on next transmitted data packet. (Default: EDP) |
+| -p, --port      | Select which port to congure. Use `1'/`2' for port1/port2, respectively, or `b' for both. (Default: b)           |
+| -v, -- version  | Print the application version and exit.                                                                          |
+
+## Example:
+
+```
+# pckt_drop -d /dev/mst/mt4117_pciconf0 -p
+```
+
+```
+1
+```
+
+The example above shows how to use the pckt\_drop to corrupt a packet from port 1.
+
+## mlxuptime Utility
+
+The mlxuptime is a rmware which prints NVIDIA devices' up time and measured/congured frequency.
+
+## mlxuptime Usage
+
+## mlxuptime [options]
+
+where:
+
+| -d <dev> -- device   | Mst device name                                                                        |
+|----------------------|----------------------------------------------------------------------------------------|
+| -s <time> -- sample  | Sampling interval for measuring frequency (default: 1 [sec])                           |
+| -h --help            | Print help and exit                                                                    |
+| -v --version         | Print tool version and exit                                                            |
+| -f, -- force_sample  | Force sampling interval for measuring frequency. Default: Reading up time from device. |
+
+Examples:
+
+Print all info:
+
+```
+# mlxuptime -d /dev/mst/mt4117_pciconf0 Measured core frequency       : 427.099818 MHz Device up time                : 10 : 01 : 20.456344 [h:m:s.usec]
+```
+
+## wqdump Utility
+
+The wqdump utility dumps device internal work queues. A work queue is an object containing a Queue Pair Context (QPC) which contains control information required by the device to execute I/O operations on that QP, and a work queue buer which is a virtuallycontiguous memory buer allocated when creating the QP.
+
+The dumped data can be used for hardware troubleshooting. It can be applied on ConnectX adapter cards family and Connect-IB adapter devices.
+
+<!-- image -->
+
+wqdump on ConnectX-3 and ConnectX-3 Pro is not supported against in-band devices.
+
+## wqdump Usage
+
+The mst driver must be started prior to running the wqdump utility. To start the wqdump utility:
+
+1. Start the mst driver (mst start or mst restart).
+2. Run wqdump:
+
+```
+# WQDump <-d|--device DeviceName> <--source ContextType> [-gvmi Gvmi] [--qp ContextNumber] <--dump DumpType> [--fi StartIndex] [--num NumberOfItems] [-format Format] [--address Address] [--size Size] [-v|--version] [-h|--help] [--clear_semaphore] [--gw_access]
+```
+
+where:
+
+| --d&#124;--device DeviceName   | Device name                                                                                                                                                                                                                                                                                                |
+|--------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| --source ContextType           | Type of context to dump. Options are: Snd, Rcv, Cmp, Srq, Eqe, Connect-X3/Pro: MCG, 5th generation devices: MKC, SXDC, FullQp ConnectX-5: CMAS_QP_WQE, CMAS_QP_SWQ, CMAS_SRQ_WQE, CMAS_CQ_BUFF, CMAS_QP_DBR, CMAS_QP_SDB, CMAS_SRQ_DB, CMAS_CQ_DBR, CMAS_CQ_ARM, CMAS_EQ_BUFF, CMAS_TAG_MATCH. CMAS_INLINE |
+| --gvmi Gvmi                    | Guest VM ID (5th generation devices)                                                                                                                                                                                                                                                                       |
+| --qp ContextNumbe r            | Context number to dump                                                                                                                                                                                                                                                                                     |
+
+| --dump DumpType      | Dump Type. Options are: WQ, QP, WQ_QP, ALL_QPC, ALL_VALID_QPNS, ICM   |
+|----------------------|-----------------------------------------------------------------------|
+| -- StartIndex        | Index of rst element to dump, (Default:0)                             |
+| --num NumberOfItem s | Number of elements to dump from buer, (Default: keep reading)         |
+| --format Format      | Output format: options are : text, raw, dw, (Default: text)           |
+| --address Address    | Memory Address                                                        |
+| --size Size          | Memory size in bytes                                                  |
+| -v&#124;--version    | Show tool version and exit                                            |
+| -h&#124;--help       | Show usage                                                            |
+| -- clear_semapho re  | Force clear semaphore                                                 |
+| --gw_access          | Force get QPC by GWaccess (Connect-X 3/Pro)                           |
+
+## 4th Generation Device Examples:
+
+Print all valid qpns
+
+The example below will dump all valid qpns of type mcg context.
+
+```
+# wqdump -d /dev/mst/mt4099_pci_cr0 --source mcg --dump ALL_VALID_QPNS
+```
+
+Dump mcg qp
+
+The example below will dump mcg context number 0x10.
+
+```
+# wqdump -d /dev/mst/mt4099_pci_cr0 --source mcg --dump QP -qp 0x10
+```
+
+Dump other qpns
+
+The example below will dump snd context number 0x10 in a raw format.
+
+```
+# wqdump -d /dev/mst/mt4099_pci_cr0 --source snd --dump QP -qp 0x10 --format raw
+```
+
+Dump wq
+
+The example below will dump send work queue buer number 0x42.
+
+```
+# wqdump -d /dev/mst/mt4099_pci_cr0 --source snd --dump wq -qp 0x42
+```
+
+Dump mcg qp by GW access
+
+The example below will dump mcg context number 0x10 by GW access.
+
+```
+# wqdump -d /dev/mst/mt4103_pci_cr0 --source mcg --dump QP -qp 0x10 --gw_access
+```
+
+## 5th Generation Device Examples:
+
+FullQp: The QP context of the Rcv and Snd with the common part. Note, FullQp does not have dump as WQ.
+
+- Get opened contexts from the rst 20 indexes:
+
+```
+# wqdump -d /dev/mst/mt4117_pciconf0 --source FullQp --dump ALL_VALID_QPNS --num 20 Numbers of valid contexts (in the range 0x0 -0x13 ): index 0x00000003 index 0x00000006
+```
+
+```
+index 0x00000007 index 0x0000000b index 0x0000000c index 0x00000013 -----------------------------------------Number of valid contexts: 6 -----------------------------------------
+```
+
+- Show the QP Context (RAW):
+
+```
+# wqdump -d /dev/mst/mt4117_pciconf0 --source FullQp --dump QP -qp 0x0000000b --format raw =

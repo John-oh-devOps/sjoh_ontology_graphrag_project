@@ -1,0 +1,9 @@
+= oper_status  | 0x00000000 | 0 | 4 | RO admin_status | 0x00000000 | 8 | 4 | RW local_port   | 0x00000000 | 16 | 8 | INDEX swid         | 0x00000000 | 24 | 8 | INDEX e            | 0x00000004 | 0 | 2 | RW ee           | 0x00000004 | 30 | 1 | WO ase          | 0x00000004 | 31 | 1 | WO ===================================================================
+```
+
+Note: There might be indexes in access register elds that must be provided when setting or getting data.
+
+Get access register data (PAOS with indexes: local port 1, swid 0):
+
+```
+mlxreg -d /dev/mst/mt4115_pciconf0 --reg_name PAOS --get -indexes "local_port=0x1,swid=0x0" Field Name | Data ============================

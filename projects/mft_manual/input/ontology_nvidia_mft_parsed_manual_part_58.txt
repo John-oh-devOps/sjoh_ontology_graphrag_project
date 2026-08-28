@@ -1,0 +1,5 @@
+=  !Invalid Res --------------------------------------------------------------------------------Segment - segment_terminate ( 0xfffb )
+```
+
+```
+segment_header.segment_type

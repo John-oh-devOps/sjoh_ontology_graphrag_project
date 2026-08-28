@@ -1,0 +1,67 @@
+{
+    "MST_SERVICE": [
+        "mst",
+        "port",
+        "query",
+        "mlxlink",
+        "flint",
+        "cable",
+        "access",
+        "host",
+        "dev"
+    ],
+    "FIRMWARE_IMAGE": [
+        "image",
+        "firmware",
+        "burning",
+        "release",
+        "burn",
+        "utility",
+        "switch",
+        "guids",
+        "binary"
+    ],
+    "FIRMWARE_UPDATE": [
+        "firmware",
+        "connectx",
+        "mft",
+        "update",
+        "adapter",
+        "hardware",
+        "pci",
+        "flash"
+    ],
+    "ORDER": [
+        "order",
+        "preorder",
+        "pre_order",
+        "reservation",
+        "units",
+        "sold",
+        "sale",
+        "bought",
+        "purchased"
+    ],
+    "CLIENT": [
+        "client",
+        "enterpriseclient",
+        "customer",
+        "target"
+    ],
+    "PRODUCT": [
+        "rtx",
+        "4080",
+        "4090",
+        "5090",
+        "graphicscard",
+        "graphic card",
+        "gpu"
+    ],
+    "GENERAL": [
+        "default",
+        "mode",
+        "run",        
+        "new",
+        "when"
+    ]
+}

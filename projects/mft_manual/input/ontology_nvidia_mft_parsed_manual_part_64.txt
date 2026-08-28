@@ -1,0 +1,7 @@
+= identifier     | ext_identifier | connector_type | .. .. .. vendor_oui     | ..
+```
+
+Read the register with the register name you choose (e.g. vendor\_oui, identier).
+
+```
+mlxcables -d mt4115_pciconf0_cable_0 --read_reg vendor_oui vendor_oui

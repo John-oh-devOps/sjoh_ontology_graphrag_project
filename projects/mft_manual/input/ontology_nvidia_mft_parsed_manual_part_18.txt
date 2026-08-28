@@ -1,0 +1,63 @@
+= 0
+```
+
+## mlxcong Raw Conguration Files
+
+mlxcong allows applying raw conguration le for a pre-set conguration. Raw conguration les are intended for advanced users. This document does not cover the generation of such les.
+
+Set the raw conguration le:
+
+```
+# mlxconfig -f ./tlv_file.conf -d /dev/mst/mt4115_pciconf1 set_raw Raw TLV # 1 Info: Length: 0xc Version: 0 OverrideEn: 1
+```
+
+```
+Type: 0x00000080 Data: 0xa0000000 0xa0020010 0x00000000 Raw TLV # 2 Info: Length: 0x4 Version: 0 OverrideEn: 1 Type: 0x01020012 Data: 0x0000000b Raw TLV # 3 Info: Length: 0x8 Version: 0 OverrideEn: 1 Type: 0x00000190 Data: 0x00000010 0x00007d00 Raw TLV # 4 Info: Length: 0x4 Version: 0 OverrideEn: 1 Type: 0x00000082 Data: 0x0000000c Operation intended for advanced users. Are you sure you want to apply raw TLV file? ? (y/n) [n] : y Applying... Done! -I- Please reboot machine to load new configurations.
+```
+
+<!-- image -->
+
+## Note
+
+Never apply les from an unreliable source.
+
+## mlxcong Commands
+
+## mlxcong Backup Command
+
+The backup command is used to save the current non-volatile congurations (TLV) in the device into a le in raw TLV syntax so it can be restored anytime using the set\_raw command.
+
+mlxcong backup command allows backing up the all of the congurations which are related only to the PCI Physical Function associated with the given MST device. To back up all of the device congurations, perform the operation from every PCI Physical Function the device exposes. Restoring the congurations must be made from the matching PCI Physical Function.
+
+<!-- image -->
+
+## Note
+
+In a MultiHost environment, these operations are required to be executed per host.
+
+```
+# mlxconfig -d /dev/mst/mt4117_pciconf0 -f /tmp/backup.conf backup Collecting... Saving output... Done! # cat /tmp/backup.conf MLNX_RAW_TLV_FILE % TLV Type: 0x00000400 , Writer ID: ICMD MLXCONFIG( 0x09 ), Writer Host ID: 0x00 0x00000014 0x00000400 0x00000000 0x00000000 0x000e0000 0x001000f6 0x20160526 0x1 # mlxconfig -d /dev/mst/mt4117_pciconf0 -f /tmp/backup.conf set_raw Raw TLV # 1 Info: Length: 0x14
+```
+
+```
+Version: 0 OverrideEn: 0 Type: 0x00000400 Data: 0x00000000 0x000e0000 0x001000f6 0x20160526 0x11250000 Operation intended for advanced users. Are you sure you want to apply raw TLV file? ? (y/n) [n] : y Applying... Done! -I- Please reboot machine to load new configurations.
+```
+
+## Generating an XML Template for the Congurations
+
+Users can generate an XML le that contains a template for the congurations. The template describes the congurations and their parameters. No values are included in the template.
+
+To generate such a template, run the gen\_tlvs\_le command. This command will generate a le containing a list of all supported congurations by mlxcong, with a zero appearing in the end of each conguration. To choose a conguration, change the 0 to 1, then save the le and run the gen\_xml\_template command. An XML le containing the required congurations will be generated.
+
+Example:
+
+```
+# mlxconfig gen_tlvs_file /tmp/confs.txt Saving output... Done! # cat /tmp/confs.txt nv_host_to_bmc 0 nv_kdnet_data 0 nv_fpga_data 0 nv_packet_pacing 0 nv_debug_mode 0 nv_global_pci_conf 0
+```
+
+In order to include the nv\_kdnet\_data conguration in the template, change the 0 to 1, as demonstrated in the following example.
+
+## Example:
+
+```
+nv_kdnet_data 1 #mlxconfig gen_xml_template /tmp/confs.txt /tmp/template.xml Saving output... Done! #cat /tmp/template.xml <?xml version

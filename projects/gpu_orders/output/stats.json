@@ -1,0 +1,38 @@
+{
+    "total_runtime": 757.7281999588013,
+    "num_documents": 9,
+    "update_documents": 0,
+    "input_load_time": 0,
+    "workflows": {
+        "load_input_documents": {
+            "overall": 0.11457538604736328
+        },
+        "create_base_text_units": {
+            "overall": 0.08401012420654297
+        },
+        "create_final_documents": {
+            "overall": 0.04076886177062988
+        },
+        "extract_graph": {
+            "overall": 491.81151962280273
+        },
+        "finalize_graph": {
+            "overall": 0.12689733505249023
+        },
+        "extract_covariates": {
+            "overall": 0.001210927963256836
+        },
+        "create_communities": {
+            "overall": 0.11812639236450195
+        },
+        "create_final_text_units": {
+            "overall": 0.08246684074401855
+        },
+        "create_community_reports": {
+            "overall": 255.26488780975342
+        },
+        "generate_text_embeddings": {
+            "overall": 10.077794551849365
+        }
+    }
+}

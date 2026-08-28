@@ -1,0 +1,6 @@
+ENTITY: Iblinkinfo_port_num (Utility Command)
+TECHNICAL DEFINITION: [Tool Usage: Utility Command]
+RULES: (Iblinkinfo_port_num + 1)*0.5: Append '/2' to Iblinkinfo_port_num if (modulo 2 = 1 and is quad-port); For single ports, port number is Iblinkinfo_port_num.
+
+CONNECTIONS: None
+

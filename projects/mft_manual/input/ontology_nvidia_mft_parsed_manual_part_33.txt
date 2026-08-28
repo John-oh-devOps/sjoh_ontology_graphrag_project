@@ -1,0 +1,117 @@
+= 0. |
+| <data>      | Data (bytes of length data_width) to write to target device.                                                                                |
+
+## Note
+
+All parameters are interpreted as hexadecimal values.
+
+Examples:
+
+Read two bytes from address 0 of target I2C slave address 0x56:
+
+```
+# i2c -a 2 -d 2 /dev/mst/mtusb1 r 0x56 0x00 0000
+```
+
+Write two bytes to the address above then read them:
+
+```
+# i2c -a 2 -d 2 /dev/mst/mtusb1 w 0x56 0x00 0x1234 # i2c -a 2 -d 2 /dev/mst/mtusb1 r 0x56 0x00 3412
+```
+
+Read (as separate) 16 bytes in hexadecimal format starting from address 0 of the target device above:
+
+```
+# i2c -a 2 -x 16 /dev/mst/mtusb1 r 0x56 0x00 12340000000000000000000000000000
+```
+
+## Exit Return Values
+
+The following exit values are returned:
+
+- 0 - successful completion
+- &gt;0 - an error occurred
+
+## mget\_temp Utility
+
+The mget\_temp utility reads the hardware temperature from NVIDIA devices with temperature sensors (all NVIDIA devices) and prints the result in Celsius degrees.
+
+## mget\_temp Usage
+
+To run mget\_temp:
+
+```
+# mget_temp [OPTIONS]
+```
+
+where:
+
+| -h                 | Print the help message.   |
+|--------------------|---------------------------|
+| -d <dev>           | mst device name.          |
+| --version          | Display version info.     |
+| -s <i2c-secondary> | I 2 C secondary address   |
+
+Example on how to read a device temperature:
+
+# mget\_temp -d /dev/mst/SW\_MT51000\_0002c903007e76a0\_lid-
+
+## Note
+
+mget\_temp utility reads the IC temperature, it does not support reading temperature from peripheral sensors on the board.
+
+## mlxdump Utility
+
+```
+0x0002
+```
+
+The mlxdump utility dumps device internal conguration data and other internal data (such as counters, state machines).
+
+The data can be used for hardware troubleshooting. It can be applied to all NVIDIA devices.
+
+The tool has 3 run modes: [fast | normal | full] while the default is "fast", the "full" mode dumps all available data but might run slower than normal and fast modes.
+
+The tool also can dump only ow steering information using the fsdump sub-command (See example below). The fsdump sub-command has the ag --type to specify the type of the ow steering: STE or FT or All.
+
+The tool can dump only mstdump information using the mstdump sub-command (see example below). The mstdump sub-command has multiple ags: --full, i2c\_slave, cause\_addr and cause\_oset which enable the user to run with the needed parameters.
+
+## mlxdump Usage
+
+The mst driver must be started prior to running mlxdump tool.
+
+```
+mlxdump OPTION <command> [COMMAND OPTIONS] [-d|--device MstDevice] [-h|--help] [-v|--version]
+```
+
+where:
+
+| -d&#124;--device MstDevice   | mst device name                                                                                                          |
+|------------------------------|--------------------------------------------------------------------------------------------------------------------------|
+| -h&#124;--help               | Show help message and exit                                                                                               |
+| -v&#124;--version            | Show version and exit                                                                                                    |
+| mstdump                      | Read mstdump information                                                                                                 |
+| fsdump                       | Read Flow Steering information. Note: Readingow steering information is supported in ConnectX-4 and above adapter cards. |
+| snapshot                     | Dump everything                                                                                                          |
+
+## Note
+
+To view &lt;command&gt; related options please run: "mlxdump OPTION &lt;command&gt; -h"
+
+Examples:
+
+To generate "mlxdump.udmp" while running in fast mode:
+
+# mlxdump -d /dev/mst/mt4117\_pciconf0 snapshot
+
+To generate "mlxdump.udmp" while running in full mode:
+
+# mlxdump -d /dev/mst/mt4117\_pciconf0 snapshot -m full
+
+To generate "mlxdump\_13\_1\_2013.udmp" while running in normal mode:
+
+# mlxdump -d /dev/mst/mt4117\_pciconf0 snapshot -m normal -o mlxdump\_13\_1\_2013.udmp
+
+To generate ow steering information:
+
+# mlxdump -d /dev/mst/mt4117\_pciconf0 fsdump --type=All --gvmi

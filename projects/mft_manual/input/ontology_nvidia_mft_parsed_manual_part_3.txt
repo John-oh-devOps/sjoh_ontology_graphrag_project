@@ -1,0 +1,6 @@
+ENTITY: /dev/mst/mtusb1 (Hardware Component)
+TECHNICAL DEFINITION: This is a serial device accessible via the MST interface. The specific type of hardware, if mentioned in the status output, would indicate that it is connected to an MTUSB (a class used for connecting user space devices to NVIDIA's network). It's operational role depends on the context within which it operates.
+RULES: mst -> status show all details -> /dev/mst/mtusb1
+
+CONNECTIONS: mst modules: MST, PCI configuration module is not loaded, PCI devices:  -> accessibility and information retrieval -> /dev/mst/mtusb1, commands &lt;mst&gt; -> status show all details -> /dev/mst/mtusb1
+

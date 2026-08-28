@@ -1,0 +1,1 @@
+= 0x0 RAW DATA: DWORD [ 0 -3 ]    : 0x0005FFFA 0x20000000 0x00000021 0x00000000 DWORD [ 4 ]      : 0x00000000 --------------------------------------------------------------------------------Segment - segment_notice ( 0xfff9 ) segment_header.segment_type
